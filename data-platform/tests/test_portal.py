@@ -58,24 +58,30 @@ def test_assemble_joins_register_labels_and_findings():
     assert snap["rule_counts"]["CLS-01"] == 1
 
 
-def test_statements_follow_their_checks():
-    snap = portal.assemble(fake_bq([finding("CLS-01"), finding("CLS-06")]), REGISTER, MANIFEST, TODAY)
-    assert statement(snap, 1)["status"] == "findings"
-    assert statement(snap, 2)["status"] == "pass"
-    assert statement(snap, 11)["status"] == "findings"
-    assert statement(snap, 10)["status"] == "manual"
-    assert statement(snap, 15)["status"] == "pass"   # checks ran today
-    assert statement(snap, 16)["status"] == "pass"   # 5 of 5
+def test_statements_are_measured_controls():
+    snap = portal.assemble(fake_bq([finding("CLS-01"), finding("CLS-01"), finding("CLS-06")]), REGISTER, MANIFEST,
+                           TODAY, {TODAY})
+    s1 = statement(snap, 1)
+    assert (s1["population"], s1["failing"], s1["pct"]) == (3, 1, 66.7)  # duplicate findings count once
+    assert s1["unit"] == "columns" and s1["status"] == "findings"
+    assert (statement(snap, 2)["failing"], statement(snap, 2)["pct"]) == (0, 100.0)
+    assert statement(snap, 8)["failing"] == 1      # the table is missing two required labels
+    assert statement(snap, 10)["pct"] is None and statement(snap, 10)["status"] == "manual"
+    assert statement(snap, 11)["population"] == 0  # no marts entries in this register
+    assert statement(snap, 16)["pct"] == 100.0
+    assert "edit" not in s1                        # Request an edit lives on the Explore tab only
 
 
-def test_review_age_secret_and_accuracy():
+def test_review_age_secret_accuracy_and_runs():
     register = REGISTER + [reg("stg_cards", "card_number", "Secret", approved_on="2025-10-01")]
-    snap = portal.assemble(fake_bq(accuracy=(4, 5)), register, MANIFEST, TODAY)
-    assert statement(snap, 9)["status"] == "findings"
-    assert statement(snap, 14)["status"] == "attention"
-    assert "staging.stg_cards.card_number" in statement(snap, 14)["note"]
-    assert statement(snap, 16)["status"] == "findings"
-    assert statement(snap, 15)["status"] == "findings"  # no check results at all
+    run_days = {date(2026, 11, 24), date(2026, 11, 25), date(2026, 11, 26), date(2026, 11, 28)}
+    snap = portal.assemble(fake_bq(accuracy=(4, 5)), register, MANIFEST, TODAY, run_days)
+    assert (statement(snap, 9)["failing"], statement(snap, 9)["population"]) == (1, 3)
+    s14 = statement(snap, 14)
+    assert (s14["failing"], s14["population"]) == (1, 3) and "staging.stg_cards.card_number" in s14["note"]
+    assert statement(snap, 16)["pct"] == 80.0
+    s15 = statement(snap, 15)
+    assert (s15["population"], s15["failing"]) == (5, 1)  # 11-24 to 11-28; 11-27 had no run
 
 
 def test_edit_link_is_a_prefilled_gov_task():
@@ -91,3 +97,23 @@ def test_page_escapes_script_breakout():
     page = portal.build_html(portal.assemble(bq, REGISTER, MANIFEST, TODAY))
     assert "</script><img" not in page
     assert page.count("</script>") == 1
+
+
+def test_remediation_sql_lists_and_never_changes():
+    snap = portal.assemble(fake_bq([finding("CLS-01")]), REGISTER, MANIFEST, TODAY, {TODAY})
+    measured = [s for s in snap["statements"] if s["pct"] is not None]
+    assert all(s["sql"] for s in measured)
+    assert all(s["sql"] is None for s in snap["statements"] if s["pct"] is None)
+    every = [s["sql"] for s in measured] + list(snap["rule_sql"].values()) + [t["sql"] for t in snap["tables"]]
+    for q in every:
+        body = "\n".join(l for l in q.splitlines() if not l.startswith("--")).lower()
+        assert body.lstrip().startswith(("select", "with"))
+        assert not any(w in body.split() for w in ("update", "delete", "insert", "merge", "drop", "alter"))
+        assert "empire-city-taxi." in q          # fully qualified, ready to paste
+    assert "-- Fix:" in snap["rule_sql"]["CLS-03"]
+
+
+def test_compliance_tab_has_info_icons_not_details():
+    page = portal.build_html(portal.assemble(fake_bq([finding("CLS-01")]), REGISTER, MANIFEST, TODAY, {TODAY}))
+    assert 'id="stm"' not in page and "<h3>Detail" not in page
+    assert "copySql" in page
