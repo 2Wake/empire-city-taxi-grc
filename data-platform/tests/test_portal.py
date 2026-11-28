@@ -97,3 +97,23 @@ def test_page_escapes_script_breakout():
     page = portal.build_html(portal.assemble(bq, REGISTER, MANIFEST, TODAY))
     assert "</script><img" not in page
     assert page.count("</script>") == 1
+
+
+def test_remediation_sql_lists_and_never_changes():
+    snap = portal.assemble(fake_bq([finding("CLS-01")]), REGISTER, MANIFEST, TODAY, {TODAY})
+    measured = [s for s in snap["statements"] if s["pct"] is not None]
+    assert all(s["sql"] for s in measured)
+    assert all(s["sql"] is None for s in snap["statements"] if s["pct"] is None)
+    every = [s["sql"] for s in measured] + list(snap["rule_sql"].values()) + [t["sql"] for t in snap["tables"]]
+    for q in every:
+        body = "\n".join(l for l in q.splitlines() if not l.startswith("--")).lower()
+        assert body.lstrip().startswith(("select", "with"))
+        assert not any(w in body.split() for w in ("update", "delete", "insert", "merge", "drop", "alter"))
+        assert "empire-city-taxi." in q          # fully qualified, ready to paste
+    assert "-- Fix:" in snap["rule_sql"]["CLS-03"]
+
+
+def test_compliance_tab_has_info_icons_not_details():
+    page = portal.build_html(portal.assemble(fake_bq([finding("CLS-01")]), REGISTER, MANIFEST, TODAY, {TODAY}))
+    assert 'id="stm"' not in page and "<h3>Detail" not in page
+    assert "copySql" in page

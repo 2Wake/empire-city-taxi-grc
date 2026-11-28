@@ -92,6 +92,126 @@ UNITS = {"columns": "columns", "tables": "tables", "register": "register entries
          "marts": "marts columns", "secret": "register entries", "runs": "days", "accuracy": "Secret/Confidential columns"}
 
 
+# ---------- remediation SQL (shown behind the info icons) ----------
+# Each query LISTS what needs fixing; paste it into the BigQuery console. It never changes anything: the register
+# is a dbt seed rebuilt from the repository file every run, labels are set in code, and `raw` is append-only, so
+# a direct UPDATE would be overwritten and would bypass change control (POL-07). The comments say how to fix.
+P = GCP_PROJECT
+FINDINGS_T = f"`{P}.marts.fct_classification_findings`"
+REGISTER_T = f"`{P}.staging.column_classification_register`"
+REGISTER_FILE = "data-platform/dbt/seeds/governance/column_classification_register.csv"
+CHANGE = (f"-- Changes go by pull request (POL-07): the steward proposes, the data owner approves (POL-03 st. 3).\n"
+          f"-- The next daily run re-checks and clears the finding.\n")
+
+RULE_FIX = {
+    "CLS-01": f"Steward adds a register row for each column ({REGISTER_FILE}), status 'proposed'; the owner approves.",
+    "CLS-02": "Steward removes the register row for a column that no longer exists.",
+    "CLS-03": "Owner approves: status 'approved', approved_by and approved_on filled in. Secret and Confidential "
+              "also need CISO and Privacy Officer review.",
+    "CLS-04": "Make the table's `classification` label equal its highest column tier: fix the label in code "
+              "(loader for raw, dbt `labels` config for staging/marts) or the column classifications.",
+    "CLS-05": "Steward reconciles raw and staging. A lower tier is allowed only if the value is masked, generalized "
+              "or aggregated and the treatment is recorded.",
+    "CLS-06": "Mask, generalize or aggregate the column in the mart, or remove it. Secret in marts is a security "
+              "incident (POL-08).",
+    "CLS-07": "Make the register's data_steward match the table's data_steward label (or correct the label).",
+    "CLS-08": "Replace the value with one of: Secret, Confidential, Sensitive, Internal, Public (exact spelling).",
+}
+
+
+def _header(title: str, fixes: list[str]) -> str:
+    return (f"-- {title}\n" + "".join(f"-- Fix: {f}\n" for f in fixes) + CHANGE)
+
+
+def rule_sql(rules: list[str], title: str = "", layer: str | None = None) -> str:
+    rl = ", ".join(f"'{r}'" for r in rules)
+    where = f"rule_id in ({rl})" + (f" and layer = '{layer}'" if layer else "")
+    return (_header(title or ", ".join(f"{r} {RULES[r]}" for r in rules), [RULE_FIX[r] for r in rules]) +
+            f"select rule_id, layer, table_name, column_name, detail\nfrom {FINDINGS_T}\nwhere {where}\n"
+            f"order by layer, table_name, column_name;")
+
+
+def table_sql(layer: str, table: str) -> str:
+    return (_header(f"Open classification findings for {layer}.{table}", ["See the rule's fix on the Findings tab."]) +
+            f"select f.rule_id, f.column_name, f.detail, r.classification, r.status, r.data_steward, r.data_owner\n"
+            f"from {FINDINGS_T} f\nleft join {REGISTER_T} r using (layer, table_name, column_name)\n"
+            f"where f.layer = '{layer}' and f.table_name = '{table}'\norder by f.column_name, f.rule_id;")
+
+
+def _labels_sql() -> str:
+    keys = ", ".join(f"'{k}'" for k in REQUIRED_LABELS)
+    tabs = "\n  union all ".join(f"select '{d}' as layer, table_name from `{P}.{d}.INFORMATION_SCHEMA.TABLES`"
+                                 for d in DATASETS)
+    labs = "\n  union all ".join(f"select '{d}' as layer, table_name, option_value from "
+                                 f"`{P}.{d}.INFORMATION_SCHEMA.TABLE_OPTIONS` where option_name = 'labels'"
+                                 for d in DATASETS)
+    return (_header("Statement 8: tables missing a required label, or with a CLS-04 / CLS-07 finding",
+                    ["Add the missing label in code (loader for raw, dbt `labels` config for staging/marts).",
+                     RULE_FIX["CLS-04"], RULE_FIX["CLS-07"]]) +
+            f"with tabs as (\n  {tabs}\n),\nlabs as (\n  {labs}\n)\n"
+            f"select t.layer, t.table_name, concat('Missing required label: ', k) as detail\n"
+            f"from tabs t cross join unnest([{keys}]) as k\nleft join labs l using (layer, table_name)\n"
+            f"where l.option_value is null or strpos(l.option_value, concat('STRUCT(\"', k, '\"')) = 0\n"
+            f"union all\nselect distinct layer, table_name, concat(rule_id, ': ', detail)\nfrom {FINDINGS_T}\n"
+            f"where rule_id in ('CLS-04', 'CLS-07')\norder by layer, table_name, detail;")
+
+
+def statement_sql(num: int) -> str | None:
+    cols = "layer, table_name, column_name, classification, status, data_steward, data_owner"
+    if num == 1:
+        return rule_sql(["CLS-01", "CLS-08"], "Statement 1: columns with no valid tier")
+    if num == 2:
+        return rule_sql(["CLS-04"], "Statement 2: tables whose label isn't their highest column tier")
+    if num == 3:
+        return (_header("Statement 3: register entries not approved by the owner", [RULE_FIX["CLS-03"]]) +
+                f"select {cols}, proposed_by, approved_by\nfrom {REGISTER_T}\n"
+                f"where coalesce(status, '') != 'approved' or coalesce(approved_by, '') = ''\n"
+                f"order by data_owner, layer, table_name, column_name;")
+    if num == 4:
+        return rule_sql(["CLS-01", "CLS-03"], "Statement 4: columns unclassified or not yet approved "
+                        "(propose within 5, approve within 10 business days)")
+    if num == 6:
+        return rule_sql(["CLS-05"], "Statement 6: staging columns whose tier differs from their raw source",
+                        layer="staging")
+    if num == 7:
+        return (_header("Statement 7: register entries missing an owner, steward, approver or approval date",
+                        [RULE_FIX["CLS-03"], "Fill in data_owner, data_steward, approved_by and approved_on."]) +
+                f"select {cols}, approved_by, approved_on\nfrom {REGISTER_T}\n"
+                f"where coalesce(status, '') != 'approved' or coalesce(data_owner, '') = ''\n"
+                f"   or coalesce(data_steward, '') = '' or coalesce(approved_by, '') = '' or approved_on is null\n"
+                f"order by data_owner, layer, table_name, column_name;")
+    if num == 8:
+        return _labels_sql()
+    if num == 9:
+        return (_header("Statement 9: approved classifications older than 12 months",
+                        ["The data owner reviews and re-approves (new approved_on), or reclassifies per st. 3."]) +
+                f"select {cols}, approved_on\nfrom {REGISTER_T}\nwhere status = 'approved'\n"
+                f"  and safe_cast(cast(approved_on as string) as date) < date_sub(current_date(), interval 12 month)\n"
+                f"order by approved_on;")
+    if num == 11:
+        return rule_sql(["CLS-06"], "Statement 11: marts columns above the Sensitive cap")
+    if num == 14:
+        return (_header("Statement 14: columns recorded as Secret in the data platform",
+                        ["Report as a security incident (POL-08, Jira SI) and remove within 5 business days, "
+                         "including history tables, views, exports and local files. Exceptions need the data "
+                         "owner and CISO."]) +
+                f"select {cols}, treatment, rationale\nfrom {REGISTER_T}\nwhere classification = 'Secret'\n"
+                f"order by layer, table_name, column_name;")
+    if num == 15:
+        return ("-- Statement 15: the CLS checks run on every daily run\n"
+                "-- Days without a run are found from the run records (the `records` branch), not BigQuery.\n"
+                "-- Fix: re-run the Daily refresh in GitHub Actions; it catches up missed days.\n"
+                "-- This shows when the checks last ran:\n"
+                f"select max(evaluated_at) as last_check, count(*) as open_findings\nfrom {FINDINGS_T};")
+    if num == 16:
+        return ("-- Statement 16: Secret and Confidential columns classified wrongly (simulation answer key)\n"
+                "-- Fix: the steward proposes the expected tier in the register; the owner approves.\n" + CHANGE +
+                f"select layer, table_name, column_name, expected_classification, recorded_classification, verdict\n"
+                f"from `{P}.marts.fct_classification_scorecard`\nwhere is_high_risk and verdict != 'correct'\n"
+                f"order by layer, table_name, column_name;")
+    return None
+
+
 # ---------- collect ----------
 
 def parse_labels(option_value: str) -> dict:
@@ -203,6 +323,7 @@ def assemble(bq: dict, register: list[dict], manifest: dict, today: date, run_da
             "missing_labels": [k for k in REQUIRED_LABELS if k not in lab],
             "description": docs.get(key, {}).get("table", ""),
             "findings": sorted(set(by_table.get((t["layer"], t["table_name"]), []))),
+            "sql": table_sql(t["layer"], t["table_name"]),
             "columns": [],
         }
     for c in sorted(bq["columns"], key=lambda c: (c["layer"], c["table_name"], c["ordinal_position"])):
@@ -236,6 +357,7 @@ def assemble(bq: dict, register: list[dict], manifest: dict, today: date, run_da
         "tables": sorted(tables.values(), key=lambda t: (DATASETS.index(t["layer"]), t["name"])),
         "findings": findings,
         "rule_counts": counts,
+        "rule_sql": {r: rule_sql([r]) for r in RULES},
         "last_check": last_eval,
         "statements": evaluate_statements(findings, register, tables, bq["accuracy"], run_days, today),
         "tier_counts": {tier: sum(1 for r in register if r["classification"] == tier) for tier in TIERS},
@@ -314,7 +436,7 @@ def evaluate_statements(findings: list[dict], register: list[dict], tables: dict
         if num == 4:
             note = "The 5 and 10 business-day clocks aren't measured yet: findings carry no first-found date."
         if pop is None:
-            out.append({"number": num, "short": short, "text": text, "rules": rules, "status": "manual",
+            out.append({"number": num, "short": short, "text": text, "rules": rules, "status": "manual", "sql": None,
                         "population": None, "failing": None, "pct": None, "unit": "",
                         "note": "Checked by people; not measured automatically"})
             continue
@@ -322,7 +444,7 @@ def evaluate_statements(findings: list[dict], register: list[dict], tables: dict
         pct = round(100 * (n - f) / n, 1) if n else 100.0
         out.append({"number": num, "short": short, "text": text, "rules": rules,
                     "status": "pass" if f == 0 else "findings", "population": n, "failing": f, "pct": pct,
-                    "unit": UNITS[measure], "note": note})
+                    "unit": UNITS[measure], "note": note, "sql": statement_sql(num)})
     return out
 
 
@@ -373,7 +495,7 @@ main{padding:24px 28px;max-width:1300px}section{display:none}section.on{display:
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
 .tile b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.tile span{color:var(--mute);font-size:12px}
-table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:8px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:12px;color:var(--mute);font-weight:600}tr:last-child td{border-bottom:0}
 .pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;border:1px solid currentColor}
@@ -389,6 +511,20 @@ input{min-width:260px}.tbl{cursor:pointer}.tbl:hover{background:color-mix(in srg
 .ctl b{font-size:28px;font-variant-numeric:tabular-nums;line-height:1.1}.ctl .m{font-size:12px;color:var(--mute)}
 .meter{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%}
 .ctl.manual b{font-size:16px;color:var(--man)}td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.info{position:relative;display:inline-block;vertical-align:middle;margin-left:6px}
+.i{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;
+border:1.5px solid var(--acc);color:var(--acc);font:italic 700 11px Georgia,serif;cursor:help;user-select:none}
+.pop{display:none;position:absolute;top:calc(100% + 2px);z-index:20;width:min(700px,90vw);background:var(--card);
+border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:10px 12px;text-align:left;
+font-weight:400;color:var(--ink);cursor:auto}
+.pop::before{content:"";position:absolute;left:0;right:0;top:-6px;height:6px}
+.info:hover .pop,.info:focus-within .pop{display:block}
+.pop .ph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;font-size:12px;color:var(--mute)}
+.pop pre{margin:0;max-height:320px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:6px;
+padding:8px 10px;font:12px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-word;user-select:text}
+.pop button{font:inherit;font-size:12px;padding:3px 10px;border:1px solid var(--acc);color:var(--acc);background:none;border-radius:5px;cursor:pointer}
+.ctl .hd{display:flex;justify-content:space-between;align-items:center}
+.rules{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.rules span.r{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 10px}
 .note{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--att);padding:10px 14px;border-radius:6px;margin-bottom:18px}
 </style></head><body>
 <header><h1>ECT Data &amp; Governance Portal</h1>
@@ -398,17 +534,16 @@ first slice: <a href="__POL03__" target="_blank">POL-03 Data Classification &amp
 <main>
 <section id="pol" class="on"><div class="tiles" id="tiles"></div>
 <div class="note">Each POL-03 statement is a control. <strong>Compliant %</strong> = items passing ÷ items tested. An item
-(column, table, register entry or day) counts once, however many findings it has. To change a classification, use
-<em>Request an edit</em> on the Explore tab.</div>
+(column, table, register entry or day) counts once, however many findings it has. Hover <span class="i">i</span> for
+the query that lists what to fix; copy it into the BigQuery console. To change a classification, use <em>Request an edit</em> on the Explore tab.</div>
 <div class="ctls" id="ctls"></div>
-<h3>Detail</h3>
-<table><thead><tr><th>#</th><th>Statement</th><th>Check</th><th class="r">Tested</th><th class="r">Failing</th><th class="r">Compliant</th><th>Notes</th></tr></thead><tbody id="stm"></tbody></table></section>
+</section>
 <section id="exp"><div class="bar"><input id="q" placeholder="Search tables and columns"><select id="fl"><option value="">All layers</option>
 <option>raw</option><option>staging</option><option>marts</option></select><select id="ft"><option value="">All classifications</option></select>
 <select id="ff"><option value="">With or without findings</option><option value="y">With findings only</option></select></div>
 <table><thead><tr><th>Table</th><th>Domain</th><th>Owner / steward</th><th>Classification</th><th>Columns</th><th>Rows</th><th>Findings</th></tr></thead>
 <tbody id="tbls"></tbody></table></section>
-<section id="fnd"><div class="bar"><select id="fr"><option value="">All rules</option></select></div>
+<section id="fnd"><div class="rules" id="rulestrip"></div><div class="bar"><select id="fr"><option value="">All rules</option></select></div>
 <table><thead><tr><th>Rule</th><th>Table</th><th>Column</th><th>Detail</th></tr></thead><tbody id="fnds"></tbody></table></section>
 </main>
 <script>
@@ -420,6 +555,15 @@ const RULES={"CLS-01":"Column not classified","CLS-02":"Register entry for missi
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,section').forEach(e=>e.classList.remove('on'));
 b.classList.add('on');document.getElementById(b.dataset.s).classList.add('on')});
 const cols=D.tables.reduce((n,t)=>n+t.columns.length,0), classified=D.tables.reduce((n,t)=>n+t.columns.filter(c=>c.classification).length,0);
+const info=(sql,label)=>sql?`<span class="info" tabindex="0" onclick="event.stopPropagation()"><span class="i">i</span>
+<span class="pop" tabindex="-1"><span class="ph"><span>${esc(label||'Query: lists what to fix')} · paste into BigQuery</span>
+<button type="button" onclick="copySql(this)">Copy</button></span><pre>${esc(sql)}</pre></span></span>`:'';
+function copySql(b){const t=b.closest('.pop').querySelector('pre').textContent,done=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)};
+if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,()=>fallback(t,done))}else fallback(t,done)}
+function fallback(t,done){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();
+try{document.execCommand('copy');done()}finally{a.remove()}}
+document.addEventListener('mouseover',e=>{const w=e.target.closest('.info');if(!w)return;const p=w.querySelector('.pop'),r=w.getBoundingClientRect(),
+pw=Math.min(700,innerWidth*.9);if(r.left+pw>innerWidth-12){p.style.left='auto';p.style.right='-8px'}else{p.style.left='-8px';p.style.right='auto'}});
 const meas=D.statements.filter(x=>x.pct!==null), avg=meas.reduce((n,x)=>n+x.pct,0)/meas.length;
 const fmt=n=>Number(n).toLocaleString(), col=p=>p===100?'var(--pass)':p>=90?'var(--att)':'var(--find)';
 document.getElementById('tiles').innerHTML=[[avg.toFixed(1)+'%','average compliance, '+meas.length+' measured controls'],
@@ -428,15 +572,9 @@ document.getElementById('tiles').innerHTML=[[avg.toFixed(1)+'%','average complia
 .map(([v,l])=>`<div class="tile"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
 document.getElementById('ctls').innerHTML=D.statements.map(s=>s.pct===null?
 `<div class="ctl manual"><div class="hd">Statement ${s.number}</div><div class="t">${esc(s.short)}</div><b>Manual</b><div class="m">Checked by people</div></div>`:
-`<div class="ctl"><div class="hd">Statement ${s.number}${s.rules.length?' · '+s.rules.map(esc).join(', '):''}</div><div class="t">${esc(s.short)}</div>
+`<div class="ctl"><div class="hd"><span>Statement ${s.number}${s.rules.length?' · '+s.rules.map(esc).join(', '):''}</span>${info(s.sql,'Statement '+s.number+': '+s.text)}</div><div class="t">${esc(s.short)}</div>
 <b style="color:${col(s.pct)}">${s.pct.toFixed(1)}%</b><div class="meter"><i style="width:${s.pct}%;background:${col(s.pct)}"></i></div>
 <div class="m"><strong>${fmt(s.failing)}</strong> failing of ${fmt(s.population)} ${esc(s.unit)}</div></div>`).join('');
-document.getElementById('stm').innerHTML=D.statements.map(s=>`<tr><td>${s.number}</td><td>${esc(s.text)}</td>
-<td>${s.rules.map(esc).join(', ')||'<span class="muted">—</span>'}</td>
-<td class="r">${s.population===null?'—':fmt(s.population)+' <span class="muted">'+esc(s.unit)+'</span>'}</td>
-<td class="r">${s.failing===null?'—':fmt(s.failing)}</td>
-<td class="r">${s.pct===null?'<span class="manual">Manual</span>':`<strong style="color:${col(s.pct)}">${s.pct.toFixed(1)}%</strong>`}</td>
-<td class="muted">${esc(s.note)}</td></tr>`).join('');
 const tiers=['Secret','Confidential','Sensitive','Internal','Public'];
 document.getElementById('ft').innerHTML+=tiers.map(t=>`<option>${t}</option>`).join('')+'<option value="-">Not classified</option>';
 Object.keys(RULES).forEach(r=>document.getElementById('fr').innerHTML+=`<option value="${r}">${r} ${esc(RULES[r])} (${D.rule_counts[r]||0})</option>`);
@@ -447,7 +585,7 @@ T=document.getElementById('ft').value,F=document.getElementById('ff').value;let 
 for(const t of D.tables){if(L&&t.layer!==L)continue;const key=t.layer+'.'+t.name;
 let cs=t.columns.filter(c=>(!T||(T==='-'?!c.classification:c.classification===T))&&(!q||key.includes(q)||c.name.toLowerCase().includes(q)||(c.description||'').toLowerCase().includes(q)));
 if(!cs.length&&!(!T&&q&&key.includes(q)))continue;if(F&&!nf(t))continue;const lb=t.labels;
-h+=`<tr class="tbl" data-k="${esc(key)}"><td><strong>${esc(key)}</strong> <span class="tag">${esc(t.kind)}</span><br><span class="muted">${esc(t.description)}</span></td>
+h+=`<tr class="tbl" data-k="${esc(key)}"><td><strong>${esc(key)}</strong> <span class="tag">${esc(t.kind)}</span>${nf(t)?info(t.sql,'Findings for '+key):''}<br><span class="muted">${esc(t.description)}</span></td>
 <td>${esc(lb.domain)}</td><td>${esc(lb.data_owner)}<br><span class="muted">${esc(lb.data_steward)}</span></td><td>${esc(lb.classification)}</td>
 <td>${t.columns.length}</td><td>${t.rows==null?'':Number(t.rows).toLocaleString()}</td>
 <td>${nf(t)?`<span class="findings">${nf(t)}</span>`:'<span class="pass">0</span>'}${t.missing_labels.length?`<br><span class="attention">missing labels: ${t.missing_labels.map(esc).join(', ')}</span>`:''}</td></tr>`;
@@ -465,6 +603,8 @@ document.querySelectorAll('.tbl').forEach(r=>r.onclick=()=>{const k=r.dataset.k;
 function renderFindings(){const R=document.getElementById('fr').value;
 document.getElementById('fnds').innerHTML=D.findings.filter(f=>!R||f.rule_id===R).map(f=>`<tr><td><span class="findings">${esc(f.rule_id)}</span><br>
 <span class="muted">${esc(RULES[f.rule_id])}</span></td><td>${esc(f.layer+'.'+f.table_name)}</td><td><code>${esc(f.column_name)}</code></td><td>${esc(f.detail)}</td></tr>`).join('')}
+document.getElementById('rulestrip').innerHTML=Object.keys(RULES).map(r=>`<span class="r"><strong>${r}</strong> ${esc(RULES[r])}
+<span class="muted">(${fmt(D.rule_counts[r]||0)})</span>${info(D.rule_sql[r],r+' '+RULES[r])}</span>`).join('');
 document.getElementById('fr').oninput=renderFindings;renderFindings();
 </script></body></html>"""
 

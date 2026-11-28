@@ -46,6 +46,14 @@ Running log of all work, decisions and open items. It's the source for progress 
   - Statements 5, 10, 12 and 13 show as "Manual".
   - Statement 15 counts days with a run record, from the working copy and the `records` branch, over at most the last 30 days.
 - **Fix:** the register is now read from BigQuery's copy (`staging.column_classification_register`) instead of the repository file. The CLS checks ran on that copy, so the counts agree. The file on `main` has 36 newer rows that the checks first see in the 11-29 run. Before the fix, statement 7 showed 66 incomplete entries against 30 in CLS-03.
+- **Owner follow-up (same PR):** the detail table is removed. An **info icon** opens a query that lists exactly what needs fixing. It sits on each control tile, on each rule on the Findings tab, and on each Explore table that has findings, with a Copy button for the BigQuery console.
+  - **The queries only list; they never change anything.** The register is a dbt seed rebuilt from the repository file every run, labels are set in code, and `raw` is append-only, so a direct `UPDATE` would be overwritten the next morning and would bypass POL-07.
+  - **Each query starts with comments** saying how the fix is made: steward proposes, owner approves, by PR. The next daily run clears the finding.
+  - **Checks:**
+    - all 12 statement queries, the 8 rule queries and table queries dry-run cleanly;
+    - statements 3, 8 and 14 run for real and match their tiles (30, 25, 5);
+    - in Chrome: hover, flip near the right edge and Copy all work.
+  - **Tests:** 2 new; 48 pass.
 - **First build:** 12 measured controls, 1 fully compliant (statement 9).
   - 1: 72.5%. 2: 60.9%. 3: 94.2%. 4: 68.5%. 6: 95.2%. 7: 94.2%. 8: 60.9%.
   - 11: 97.9%. 14: 99.0%. 15: 80.0% (11-27 had no run). 16: 76.7%.
