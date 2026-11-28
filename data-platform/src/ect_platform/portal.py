@@ -7,7 +7,7 @@ First slice: POL-03 Data Classification & Handling. For every POL-03 statement i
 check behind it (CLS-01 to CLS-08) and that check's latest result, plus an explorer of every table and
 column in `raw`, `staging` and `marts` with its classification, owner, steward and labels.
 
-It only reads (owner decision P2, 2026-11-28): the register, BigQuery metadata and
+It only reads (owner decision P2, 2026-11-28): the register (BigQuery's copy), BigQuery metadata and
 `marts.fct_classification_findings`. Changes are asked for with "Request an edit", which opens a
 prefilled Jira task for the steward to propose and the owner to approve.
 
@@ -53,33 +53,43 @@ RULES = {
     "CLS-08": "Invalid classification value",
 }
 
-# POL-03 v2.0 section 5. "rules" are the checks that test the statement; "kind" says how it's checked.
+# POL-03 v2.0 section 5: each statement is a control. "measure" names the population it is tested on;
+# None means it is checked by people, not measured here.
 STATEMENTS = [
-    (1, "Every data element has exactly one of the five tiers, spelled exactly. Cardholder data is Secret.",
-     ["CLS-01", "CLS-08"], "auto"),
-    (2, "Classified at column level; a table takes the highest classification of its columns.", ["CLS-04"], "auto"),
-    (3, "The steward proposes and the owner approves before production; CISO and Privacy Officer review Secret "
-        "and Confidential.", ["CLS-03"], "auto"),
-    (4, "A column found unclassified is proposed within 5 and approved within 10 business days.",
-     ["CLS-01", "CLS-03"], "partial"),
-    (5, "Unclassified data is handled as Confidential (or Secret if it might hold cardholder or similar data).", [],
-     "manual"),
-    (6, "A column copied without change keeps its source classification.", ["CLS-05"], "auto"),
-    (7, "Classifications are recorded in the register with owner, steward, approver and approval date.",
-     ["CLS-03"], "auto"),
-    (8, "Every dataset and table carries the required labels; the classification label equals its highest column.",
-     ["CLS-04", "CLS-07"], "auto"),
-    (9, "Owners review their domain's classifications at least every 12 months.", [], "review"),
-    (10, "Data is handled by tier (store, share, print, analytics, dispose).", [], "manual"),
-    (11, "`marts` is capped at Sensitive; tested on every daily run.", ["CLS-06"], "auto"),
-    (12, "Cardholder data also follows POL-04 and DOC-01.", [], "manual"),
-    (13, "No classified data in labels, tickets, pages, commits or chat; the public repository holds Public only.",
-     [], "manual"),
-    (14, "Secret data found in the data platform is an incident and removed within 5 business days.", [], "secret"),
-    (15, "The CLS checks run on every daily run; findings are fixed within 10 business days.", [], "fresh"),
-    (16, "Classification accuracy for Secret and Confidential is reported to the council; target 100%.", [],
-     "accuracy"),
+    (1, "One valid tier per column", "Every data element has exactly one of the five tiers, spelled exactly. "
+        "Cardholder data is Secret.", ["CLS-01", "CLS-08"], "columns"),
+    (2, "Table takes highest column tier", "Classified at column level; a table takes the highest "
+        "classification of its columns.", ["CLS-04"], "tables"),
+    (3, "Owner-approved classifications", "The steward proposes and the owner approves before production; CISO "
+        "and Privacy Officer review Secret and Confidential.", ["CLS-03"], "register"),
+    (4, "Unclassified columns resolved", "A column found unclassified is proposed within 5 and approved within 10 "
+        "business days.", ["CLS-01", "CLS-03"], "columns"),
+    (5, "Unclassified handled as Confidential", "Unclassified data is handled as Confidential (or Secret if it "
+        "might hold cardholder or similar data).", [], None),
+    (6, "Inherited columns keep source tier", "A column copied without change keeps its source classification.",
+     ["CLS-05"], "inherited"),
+    (7, "Register complete", "Classifications are recorded in the register with owner, steward, approver and "
+        "approval date.", ["CLS-03"], "register_fields"),
+    (8, "Required table labels", "Every dataset and table carries the required labels; the classification label "
+        "equals its highest column.", ["CLS-04", "CLS-07"], "labels"),
+    (9, "Reviewed every 12 months", "Owners review their domain's classifications at least every 12 months.",
+     [], "review"),
+    (10, "Handling by tier", "Data is handled by tier (store, share, print, analytics, dispose).", [], None),
+    (11, "Marts capped at Sensitive", "`marts` is capped at Sensitive; tested on every daily run.",
+     ["CLS-06"], "marts"),
+    (12, "Cardholder data per POL-04", "Cardholder data also follows POL-04 and DOC-01.", [], None),
+    (13, "No classified data in public places", "No classified data in labels, tickets, pages, commits or chat; "
+        "the public repository holds Public only.", [], None),
+    (14, "No Secret data in the platform", "Secret data found in the data platform is an incident and removed "
+        "within 5 business days.", [], "secret"),
+    (15, "Checks run every day", "The CLS checks run on every daily run; findings are fixed within 10 business "
+        "days.", [], "runs"),
+    (16, "Secret/Confidential accuracy", "Classification accuracy for Secret and Confidential is reported to the "
+        "council; target 100%.", [], "accuracy"),
 ]
+UNITS = {"columns": "columns", "tables": "tables", "register": "register entries", "inherited": "inherited columns",
+         "register_fields": "register entries", "labels": "tables", "review": "approved classifications",
+         "marts": "marts columns", "secret": "register entries", "runs": "days", "accuracy": "Secret/Confidential columns"}
 
 
 # ---------- collect ----------
@@ -137,7 +147,12 @@ def query_bigquery() -> dict:
                     f"from `{GCP_PROJECT}.marts.fct_classification_findings`")
     accuracy = rows(f"select countif(verdict = 'correct') as correct, count(*) as total "
                     f"from `{GCP_PROJECT}.marts.fct_classification_scorecard` where is_high_risk")[0]
-    return {"columns": columns, "labels": labels, "tables": tables, "findings": findings, "accuracy": accuracy}
+    # The register as BigQuery holds it (dbt seed in `staging`): the same copy the CLS checks ran on, so the
+    # snapshot is consistent even when the repository file has changed since the last daily run.
+    register = [{k: ("" if v is None else str(v)) for k, v in r.items()}
+                for r in rows(f"select * from `{GCP_PROJECT}.staging.column_classification_register`")]
+    return {"columns": columns, "labels": labels, "tables": tables, "findings": findings, "accuracy": accuracy,
+            "register": register}
 
 
 # ---------- assemble ----------
@@ -167,7 +182,7 @@ def _iso(v):
     return v.isoformat() if isinstance(v, (datetime, date)) else v
 
 
-def assemble(bq: dict, register: list[dict], manifest: dict, today: date) -> dict:
+def assemble(bq: dict, register: list[dict], manifest: dict, today: date, run_days: set = frozenset()) -> dict:
     reg = {(r["layer"], r["table_name"], r["column_name"]): r for r in register}
     docs = manifest["docs"]
     findings = [{k: _iso(v) for k, v in f.items()} for f in bq["findings"]]
@@ -221,52 +236,93 @@ def assemble(bq: dict, register: list[dict], manifest: dict, today: date) -> dic
         "tables": sorted(tables.values(), key=lambda t: (DATASETS.index(t["layer"]), t["name"])),
         "findings": findings,
         "rule_counts": counts,
-        "statements": evaluate_statements(counts, register, last_eval, bq["accuracy"], today),
+        "last_check": last_eval,
+        "statements": evaluate_statements(findings, register, tables, bq["accuracy"], run_days, today),
         "tier_counts": {tier: sum(1 for r in register if r["classification"] == tier) for tier in TIERS},
         "register_rows": len(register),
     }
 
 
-def evaluate_statements(counts: dict, register: list[dict], last_eval, accuracy: dict, today: date) -> list[dict]:
-    """One result per POL-03 statement: pass, findings, attention or manual, with a plain-language note."""
+def run_record_days() -> set:
+    """Dates with a daily run record, from the working copy and the `records` branch (read-only git)."""
+    import subprocess
+    names = [f.name for f in (ROOT / "run-records").glob("*.md")]
+    try:
+        out = subprocess.run(["git", "ls-tree", "--name-only", "origin/records", "data-platform/run-records/"],
+                             cwd=ROOT, capture_output=True, text=True, timeout=20).stdout
+        names += [Path(n).name for n in out.split()]
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return {date.fromisoformat(n[:10]) for n in names if re.match(r"\d{4}-\d{2}-\d{2}", n)}
+
+
+def evaluate_statements(findings: list[dict], register: list[dict], tables: dict, accuracy: dict,
+                        run_days: set, today: date) -> list[dict]:
+    """Each POL-03 statement as a control: population, items failing it, and % compliant.
+
+    An item (a column, table, register entry or day) counts once, however many findings it has."""
+    cols = {(t["layer"], t["name"], c["name"]) for t in tables.values() for c in t["columns"]}
+    tabs = {(t["layer"], t["name"]) for t in tables.values()}
+    regk = {(r["layer"], r["table_name"], r["column_name"]): r for r in register}
+
+    def hit(rules, layer=None):
+        return {(f["layer"], f["table_name"], f["column_name"]) for f in findings
+                if f["rule_id"] in rules and (layer is None or f["layer"] == layer)}
+
     out = []
-    for num, text, rules, kind in STATEMENTS:
-        n = sum(counts.get(r, 0) for r in rules)
-        if kind == "auto":
-            status = "findings" if n else "pass"
-            note = f"{n} open finding(s) from {', '.join(rules)}" if n else f"No findings from {', '.join(rules)}"
-        elif kind == "partial":
-            status = "findings" if n else "pass"
-            note = (f"{n} column(s) unclassified or unapproved ({', '.join(rules)}). The 5 and 10 business-day "
-                    "clocks aren't measured yet: findings carry no first-found date.")
-        elif kind == "review":
-            stale = [r for r in register if r.get("approved_on") and
-                     (today - date.fromisoformat(r["approved_on"])).days > 365]
-            status = "findings" if stale else "pass"
-            note = (f"{len(stale)} approved classification(s) older than 12 months" if stale else
-                    "Every approved classification is less than 12 months old (computed from the register)")
-        elif kind == "secret":
-            secret = [f"{r['layer']}.{r['table_name']}.{r['column_name']}" for r in register
-                      if r["classification"] == "Secret"]
-            status = "attention" if secret else "pass"
-            note = (f"{len(secret)} column(s) recorded as Secret in the data platform: {', '.join(secret)}"
-                    if secret else "No column is recorded as Secret in the data platform")
-        elif kind == "fresh":
-            last = date.fromisoformat(str(last_eval)[:10]) if last_eval else None
-            fresh = last is not None and (today - last).days <= 1
-            status = "pass" if fresh else "findings"
-            note = (f"Checks last ran {str(last_eval)[:16].replace('T', ' ')} UTC" if last
-                    else "No check results found") + ("" if fresh else " (older than one day)")
-        elif kind == "accuracy":
-            c, t = accuracy.get("correct", 0), accuracy.get("total", 0)
-            pct = round(100 * c / t, 1) if t else 0
-            status = "pass" if t and c == t else "findings"
-            note = (f"{c} of {t} Secret and Confidential columns correct ({pct}%), measured against the "
-                    "simulation answer key")
-        else:
-            status, note = "manual", "Not checked automatically; evidence is reviewed by people"
-        out.append({"number": num, "text": text, "rules": rules, "status": status, "note": note,
-                    "edit": edit_link(f"POL-03 statement {num} check", note)})
+    for num, short, text, rules, measure in STATEMENTS:
+        pop = fail = None
+        note = ""
+        if measure == "columns":
+            pop, fail = cols, cols & hit(rules)
+        elif measure == "tables" or measure == "labels":
+            pop = tabs
+            fail = {k[:2] for k in hit(rules)} & tabs
+            if measure == "labels":
+                fail |= {(t["layer"], t["name"]) for t in tables.values() if t["missing_labels"]}
+        elif measure == "register":
+            pop = set(regk)
+            fail = pop & hit(rules)
+        elif measure == "register_fields":
+            pop = set(regk)
+            fail = (pop & hit(rules)) | {k for k, r in regk.items() if not all(
+                r.get(f) for f in ("data_owner", "data_steward", "approved_by", "approved_on"))}
+        elif measure == "inherited":
+            pop = {k for k, r in regk.items() if r["layer"] == "staging" and r.get("treatment") == "inherited"}
+            fail = pop & hit(rules, "staging")
+        elif measure == "review":
+            pop = {k for k, r in regk.items() if r.get("status") == "approved" and r.get("approved_on")}
+            fail = {k for k in pop if (today - date.fromisoformat(regk[k]["approved_on"])).days > 365}
+        elif measure == "marts":
+            pop = {k for k in regk if k[0] == "marts"}
+            fail = pop & hit(rules)
+        elif measure == "secret":
+            pop = set(regk)
+            fail = {k for k, r in regk.items() if r["classification"] == "Secret"}
+            note = "Secret: " + ", ".join(".".join(k) for k in sorted(fail)) if fail else ""
+        elif measure == "runs":
+            first = min(run_days, default=today)
+            start = max(first, date.fromordinal(today.toordinal() - 29))
+            pop = {date.fromordinal(d) for d in range(start.toordinal(), today.toordinal() + 1)}
+            fail = pop - run_days
+            note = (f"Days since {start.isoformat()} (the first run record, last 30 days at most). "
+                    "Fix times within 10 business days aren't measured yet.")
+        elif measure == "accuracy":
+            total, correct = accuracy.get("total", 0), accuracy.get("correct", 0)
+            pop, fail = set(range(total)), set(range(total - correct))
+            note = "Measured against the simulation answer key."
+        if num == 4:
+            note = "The 5 and 10 business-day clocks aren't measured yet: findings carry no first-found date."
+        if pop is None:
+            out.append({"number": num, "short": short, "text": text, "rules": rules, "status": "manual",
+                        "population": None, "failing": None, "pct": None, "unit": "",
+                        "note": "Checked by people; not measured automatically"})
+            continue
+        n, f = len(pop), len(fail)
+        pct = round(100 * (n - f) / n, 1) if n else 100.0
+        out.append({"number": num, "short": short, "text": text, "rules": rules,
+                    "status": "pass" if f == 0 else "findings", "population": n, "failing": f, "pct": pct,
+                    "unit": UNITS[measure], "note": note})
     return out
 
 
@@ -285,7 +341,8 @@ def main(argv=None) -> int:
     p.add_argument("--no-open", action="store_true", help="build without opening the browser")
     args = p.parse_args(argv)
     today = date.today()
-    snapshot = assemble(query_bigquery(), read_register(), read_manifest(), today)
+    bq = query_bigquery()
+    snapshot = assemble(bq, bq.pop("register") or read_register(), read_manifest(), today, run_record_days())
     PORTAL_DIR.mkdir(parents=True, exist_ok=True)
     (PORTAL_DIR / f"snapshot-{today.isoformat()}.json").write_text(json.dumps(snapshot, indent=1, default=str))
     page = PORTAL_DIR / "index.html"
@@ -326,6 +383,12 @@ a{color:var(--acc)}.muted{color:var(--mute)}code{font-size:12px}
 input,select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
 input{min-width:260px}.tbl{cursor:pointer}.tbl:hover{background:color-mix(in srgb,var(--acc) 6%,transparent)}
 .detail td{background:var(--bg)}.tag{font-size:11px;color:var(--mute);margin-right:8px;white-space:nowrap}
+.ctls{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px;margin-bottom:26px}
+.ctl{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.ctl .hd{font-size:12px;color:var(--mute)}.ctl .t{font-weight:600;min-height:2.6em}
+.ctl b{font-size:28px;font-variant-numeric:tabular-nums;line-height:1.1}.ctl .m{font-size:12px;color:var(--mute)}
+.meter{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%}
+.ctl.manual b{font-size:16px;color:var(--man)}td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 .note{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--att);padding:10px 14px;border-radius:6px;margin-bottom:18px}
 </style></head><body>
 <header><h1>ECT Data &amp; Governance Portal</h1>
@@ -334,9 +397,12 @@ first slice: <a href="__POL03__" target="_blank">POL-03 Data Classification &amp
 <nav><button class="on" data-s="pol">POL-03 compliance</button><button data-s="exp">Explore</button><button data-s="fnd">Findings</button></nav>
 <main>
 <section id="pol" class="on"><div class="tiles" id="tiles"></div>
-<div class="note">Each statement shows the check that tests it and its latest result. Edits are never made here:
-<em>Request an edit</em> opens a Jira task for the steward to propose and the owner to approve (POL-03 statement 3).</div>
-<table><thead><tr><th>#</th><th>Statement</th><th>Check</th><th>Result</th><th></th></tr></thead><tbody id="stm"></tbody></table></section>
+<div class="note">Each POL-03 statement is a control. <strong>Compliant %</strong> = items passing ÷ items tested. An item
+(column, table, register entry or day) counts once, however many findings it has. To change a classification, use
+<em>Request an edit</em> on the Explore tab.</div>
+<div class="ctls" id="ctls"></div>
+<h3>Detail</h3>
+<table><thead><tr><th>#</th><th>Statement</th><th>Check</th><th class="r">Tested</th><th class="r">Failing</th><th class="r">Compliant</th><th>Notes</th></tr></thead><tbody id="stm"></tbody></table></section>
 <section id="exp"><div class="bar"><input id="q" placeholder="Search tables and columns"><select id="fl"><option value="">All layers</option>
 <option>raw</option><option>staging</option><option>marts</option></select><select id="ft"><option value="">All classifications</option></select>
 <select id="ff"><option value="">With or without findings</option><option value="y">With findings only</option></select></div>
@@ -351,17 +417,26 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const RULES={"CLS-01":"Column not classified","CLS-02":"Register entry for missing column","CLS-03":"Classification not approved",
 "CLS-04":"Table label inconsistent with columns","CLS-05":"Classification changes between raw and staging","CLS-06":"Above the marts cap",
 "CLS-07":"Register steward differs from table label","CLS-08":"Invalid classification value"};
-const LABEL={pass:'Pass',findings:'Findings',attention:'Attention',manual:'Manual'};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,section').forEach(e=>e.classList.remove('on'));
 b.classList.add('on');document.getElementById(b.dataset.s).classList.add('on')});
 const cols=D.tables.reduce((n,t)=>n+t.columns.length,0), classified=D.tables.reduce((n,t)=>n+t.columns.filter(c=>c.classification).length,0);
-const st=s=>D.statements.filter(x=>x.status===s).length;
-document.getElementById('tiles').innerHTML=[[D.tables.length,'tables'],[cols,'columns'],[Math.round(100*classified/cols)+'%','columns classified'],
-[D.findings.length,'open CLS findings'],[st('pass'),'statements passing'],[st('findings')+st('attention'),'statements needing action'],[st('manual'),'checked by people']]
+const meas=D.statements.filter(x=>x.pct!==null), avg=meas.reduce((n,x)=>n+x.pct,0)/meas.length;
+const fmt=n=>Number(n).toLocaleString(), col=p=>p===100?'var(--pass)':p>=90?'var(--att)':'var(--find)';
+document.getElementById('tiles').innerHTML=[[avg.toFixed(1)+'%','average compliance, '+meas.length+' measured controls'],
+[meas.filter(x=>x.pct===100).length+' of '+meas.length,'controls fully compliant'],[D.statements.length-meas.length,'controls checked by people'],
+[fmt(D.findings.length),'open CLS findings'],[fmt(cols),'columns in the warehouse']]
 .map(([v,l])=>`<div class="tile"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+document.getElementById('ctls').innerHTML=D.statements.map(s=>s.pct===null?
+`<div class="ctl manual"><div class="hd">Statement ${s.number}</div><div class="t">${esc(s.short)}</div><b>Manual</b><div class="m">Checked by people</div></div>`:
+`<div class="ctl"><div class="hd">Statement ${s.number}${s.rules.length?' · '+s.rules.map(esc).join(', '):''}</div><div class="t">${esc(s.short)}</div>
+<b style="color:${col(s.pct)}">${s.pct.toFixed(1)}%</b><div class="meter"><i style="width:${s.pct}%;background:${col(s.pct)}"></i></div>
+<div class="m"><strong>${fmt(s.failing)}</strong> failing of ${fmt(s.population)} ${esc(s.unit)}</div></div>`).join('');
 document.getElementById('stm').innerHTML=D.statements.map(s=>`<tr><td>${s.number}</td><td>${esc(s.text)}</td>
-<td>${s.rules.map(esc).join(', ')||'<span class="muted">—</span>'}</td><td><span class="pill ${s.status}">${LABEL[s.status]}</span><br>
-<span class="muted">${esc(s.note)}</span></td><td><a href="${esc(s.edit)}" target="_blank">Request an edit</a></td></tr>`).join('');
+<td>${s.rules.map(esc).join(', ')||'<span class="muted">—</span>'}</td>
+<td class="r">${s.population===null?'—':fmt(s.population)+' <span class="muted">'+esc(s.unit)+'</span>'}</td>
+<td class="r">${s.failing===null?'—':fmt(s.failing)}</td>
+<td class="r">${s.pct===null?'<span class="manual">Manual</span>':`<strong style="color:${col(s.pct)}">${s.pct.toFixed(1)}%</strong>`}</td>
+<td class="muted">${esc(s.note)}</td></tr>`).join('');
 const tiers=['Secret','Confidential','Sensitive','Internal','Public'];
 document.getElementById('ft').innerHTML+=tiers.map(t=>`<option>${t}</option>`).join('')+'<option value="-">Not classified</option>';
 Object.keys(RULES).forEach(r=>document.getElementById('fr').innerHTML+=`<option value="${r}">${r} ${esc(RULES[r])} (${D.rule_counts[r]||0})</option>`);
