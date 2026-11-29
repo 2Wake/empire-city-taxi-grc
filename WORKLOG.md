@@ -25,11 +25,35 @@ Running log of all work, decisions and open items. It's the source for progress 
 - [ ] **Knowledge Catalog (STD-02, DRAFT v0.3):** council decides D2 to D4, then the one-time import and daily extract (GOV-167), Looker Studio tables, and a DOC-02 entry. Lineage cost check on or after 2026-12-02 (GOV-168).
 - [ ] **First council meeting, Tuesday 2026-12-01** (agenda and review pack: Confluence 1015810; Jira GOV-171). After it: write the minutes, log decisions as `GV-D-###`, revise STD-02 to v0.3, move the charter to Confluence if adopted, and update the register for the 30 proposed rows.
 - [ ] **Monitoring gaps (R-003, to 2027-01-31):** the Google-side watchdog is live and tested (GOV-170 Done). The daily run starts at 05:17 UTC with backup starts at 08:17 and 11:17 UTC, which skip if today is already refreshed (2026-11-28). GitHub dropped the 11-27 run entirely. If it keeps missing days, consider starting the run from Google's side.
-- [ ] **Deadlines:** O7 log lock (GOV-94; lock between 12-26 and 12-31) and the first Atlassian export (GOV-158), both by 2026-12-31. Training campaign due 2027-02-24 (R-005 expires 01-31: renew or close). Vendor due diligence (R-004) and R-008 page change control by 02-28. Done 11-28: DOC-03, rebuild test, training courses. **12-09:** policy and DOC-04 acknowledgments (blog 950312; GOV-107, GOV-108).
+- [ ] **Recurring checks:** quarterly epics GOV-180 to GOV-184; add each quarter's task at the start of the quarter.
+- [ ] **Deadlines:** O7 log lock (GOV-185; lock between 12-26 and 12-31) and the first Atlassian export (GOV-158), both by 2026-12-31. Training campaign due 2027-02-24 (R-005 expires 01-31: renew or close). Vendor due diligence (R-004) and R-008 page change control by 02-28. Done 11-28: DOC-03, rebuild test, training courses. **12-09:** policy and DOC-04 acknowledgments (blog 950312; GOV-107, GOV-108).
 - [ ] **Register approvals:** 30 rows still `proposed`. On the 12-01 agenda (item 4.3).
 - [ ] **Clean up merged branches** on GitHub (`five-tier-classification`, `governance-council`). The user asked to keep them for now.
 
 ---
+
+## 2026-11-29 — Daily run failed twice: missing raw table (fix in this PR); one expected security alert
+
+- **What failed.** Both of today's runs, 46272062853 (14:18 UTC) and the backup 46286897730 (16:57 UTC), ran on `main` at `55463ae`.
+  - New data for 11-28 loaded into `raw`, and the run records were saved to `records`.
+  - `dbt build` stopped with `Not found: Table empire-city-taxi:raw.hris_training_completions`. Result: 171 pass, 1 error, 59 skipped. Staging views still work. The marts tables were not rebuilt today, and the acknowledgment comment was skipped.
+- **Cause.** Generator 0.6.0 (merged 11-28, after that day's successful run) added training completions, which start 2026-12-01.
+  - The generator leaves tables with no rows out of the day's manifest, and the loader only created tables listed there.
+  - So the raw table didn't exist yet, and its staging model failed.
+  - Earlier new tables had rows on their first day, which is why this didn't show before.
+- **Fix (this PR).** The loader now creates every registered raw table, empty if it has no rows yet, with its schema, description and labels (`ensure_all_tables` in `load.py`).
+  - It does this on every load, including bulk loads, and also when `ect-daily` finds no new days to load. So a manual re-run after the merge also repairs today.
+  - Generator output is unchanged, so there's no version bump or tag.
+  - Tests: 3 new; 51 pass.
+- **Second failure reason, first run only: a POL-09 alert.** At 2026-11-28 18:30 UTC, the maintainer added `bigquery.metadataViewer`, `iam.securityReviewer` and `logging.viewer` to `ect-monitor`.
+  - This is the owner's setup part L for `ect-config-check` (GOV-159), so it's **expected**.
+  - It still needs a GOV triage ticket within 1 business day (POL-09 statement 15). Drafted for owner approval.
+- **Jira, recorded 11-28 (not logged before):**
+  - GOV-79 Done. Verified ACC-02 = 2 and ACC-03 = 2.
+  - GOV-81 and GOV-1 Done. GOV-80 moved and In Progress.
+  - GOV-94 Done: owner decision on 12-month log retention, `_Default` at 400 days. The lock is split out as **GOV-185**, between 12-26 and 12-31.
+  - Quarterly checks moved out of GOV-90 into their own epics **GOV-180 to GOV-184**: access review, risk review, change sample, card-data checks and the Atlassian export. The first tasks are GOV-113 to GOV-116 (Q1 2027) and GOV-158 (Q4 2026, due 12-31).
+  - Open: whether the monthly checks (GOV-111, GOV-112) and the annual check (GOV-119) get their own epics too.
 
 ## 2026-11-28 — Portal: POL-03 statements shown as controls with a compliance % (GOV-179)
 
