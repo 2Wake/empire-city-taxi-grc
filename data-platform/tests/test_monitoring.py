@@ -189,6 +189,18 @@ def test_latest_looks_past_records_without_a_value():
     assert sr.latest(["nothing here"], sr.reviewed_through) is None
 
 
+def test_acc_baseline_is_per_test_past_partial_records():
+    # 2026-11-29: dbt failed, so the newest records held only ACC-08/09; ACC-01 must not look new
+    partial = "| `acc_08_role_account_excess_access` | warn | 4 |"
+    full = ("| `acc_01_iam_access_grants_dataset` | warn | 4 |\n"
+            "| `acc_08_role_account_excess_access` | warn | 9 |")
+    previous = sr.previous_acc_counts([partial, partial, full])
+    assert previous == {"acc_08_role_account_excess_access": 4, "acc_01_iam_access_grants_dataset": 4}
+    alerts, known = sr.check_access_findings({"acc_01_iam_access_grants_dataset": 4}, previous)
+    assert alerts == [] and known[0]["previous"] == 4
+    assert sr.previous_acc_counts(["nothing here"]) == {}
+
+
 def test_service_account_iam_changes_any_casing():
     # The IAM service logs SetIAMPolicy (capital IAM); missed on 2026-11-25 (GOV-169).
     e = entry("google.iam.admin.v1.SetIAMPolicy", OWNER, "iam.googleapis.com",
