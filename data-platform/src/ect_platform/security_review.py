@@ -296,6 +296,19 @@ def latest(records: list[str], parse):
     return None
 
 
+def previous_acc_counts(records: list[str]) -> dict[str, int]:
+    """Each ACC test's count from the newest record that has that test, newest first.
+
+    Per test, not per record: when dbt fails, a record can hold only the tests that still ran
+    (ACC-08 and ACC-09 on 2026-11-29), and taking that whole record as the baseline made
+    ACC-01 to ACC-07 look new."""
+    counts: dict[str, int] = {}
+    for text in records:
+        for test, count in acc_counts_from_record(text).items():
+            counts.setdefault(test, count)
+    return counts
+
+
 def acc_counts_from_record(text: str) -> dict[str, int]:
     return {m.group(1): int(m.group(2))
             for m in re.finditer(r"^\| `(acc_\w+)` \| (?:warn|fail|error) \| (\d+) \|", text, re.M)}
@@ -410,7 +423,7 @@ def main(argv=None):
     if current is None:
         result["notes"].append("No dbt results, so the access check findings weren't compared.")
     else:
-        acc_alerts, known = check_access_findings(current, latest(records, acc_counts_from_record) or {})
+        acc_alerts, known = check_access_findings(current, previous_acc_counts(records))
         result["alerts"] += acc_alerts
         result["known_findings"] = known
 

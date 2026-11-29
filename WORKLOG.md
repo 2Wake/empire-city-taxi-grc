@@ -25,12 +25,29 @@ Running log of all work, decisions and open items. It's the source for progress 
 - [ ] **Knowledge Catalog (STD-02, DRAFT v0.3):** council decides D2 to D4, then the one-time import and daily extract (GOV-167), Looker Studio tables, and a DOC-02 entry. Lineage cost check on or after 2026-12-02 (GOV-168).
 - [ ] **First council meeting, Tuesday 2026-12-01** (agenda and review pack: Confluence 1015810; Jira GOV-171). After it: write the minutes, log decisions as `GV-D-###`, revise STD-02 to v0.3, move the charter to Confluence if adopted, and update the register for the 30 proposed rows.
 - [ ] **Monitoring gaps (R-003, to 2027-01-31):** the Google-side watchdog is live and tested (GOV-170 Done). The daily run starts at 05:17 UTC with backup starts at 08:17 and 11:17 UTC, which skip if today is already refreshed (2026-11-28). GitHub dropped the 11-27 run entirely. If it keeps missing days, consider starting the run from Google's side.
-- [ ] **Recurring checks:** quarterly epics GOV-180 to GOV-184; add each quarter's task at the start of the quarter.
+- [ ] **Recurring checks:** quarterly epics GOV-180 to GOV-184, monthly GOV-187 and GOV-188, annual GOV-189. Add each period's task at its start; due dates sit on the tasks, not the epics.
 - [ ] **Deadlines:** O7 log lock (GOV-185; lock between 12-26 and 12-31) and the first Atlassian export (GOV-158), both by 2026-12-31. Training campaign due 2027-02-24 (R-005 expires 01-31: renew or close). Vendor due diligence (R-004) and R-008 page change control by 02-28. Done 11-28: DOC-03, rebuild test, training courses. **12-09:** policy and DOC-04 acknowledgments (blog 950312; GOV-107, GOV-108).
 - [ ] **Register approvals:** 30 rows still `proposed`. On the 12-01 agenda (item 4.3).
 - [ ] **Clean up merged branches** on GitHub (`five-tier-classification`, `governance-council`). The user asked to keep them for now.
 
 ---
+
+## 2026-11-29 (afternoon) — Re-run after PR #33: data fixed; 7 false access alerts (fix in this PR); Jira epics
+
+- **Re-run 46295077235** (manual, on `827f711` after PR #33):
+  - `created table empire-city-taxi.raw.hris_training_completions`.
+  - `dbt build`: PASS=200, WARN=41, ERROR=0, SKIP=0. Marts were rebuilt and the acknowledgment comment was posted.
+  - **The run still failed** at "Fail the run if the security review raised alerts": 7 ACC alerts, each marked "new" (ACC-01 to ACC-07).
+- **They are false alerts.** The counts (4, 2, 2, 6, 6, 5, 4) match the last good record (2026-11-28_0644) exactly.
+  - Cause: the review compared against the newest record with *any* ACC counts. This morning's two failed runs skipped ACC-01 to ACC-07, so their records held only ACC-08 and ACC-09.
+  - Fix (this PR): `previous_acc_counts` takes each test's count from the newest record that has *that* test.
+  - Replayed against the real records: 0 alerts, 9 known. Tests: 1 new; 52 pass.
+  - The triage ticket for these 7 alerts is drafted for owner approval.
+- **GOV-186** (triage of 11-28's alert: 3 read roles on `ect-monitor`, expected): created and closed (owner approval).
+- **Jira, owner approval:**
+  - New epics: **GOV-187** monthly policy administration report (first task GOV-112, December 2026), **GOV-188** findings routing (GOV-111, setup), **GOV-189** annual compliance cycle (GOV-119, 2027).
+  - The three tasks were converted from GOV-90 subtasks, with history kept.
+  - Due dates were removed from the descriptions of GOV-180 to GOV-184. Recurring epics carry no due dates; each task under them has its own. (No ticket uses Jira's Due date field yet; the dates are in the titles.)
 
 ## 2026-11-29 — Daily run failed twice: missing raw table (fix in this PR); one expected security alert
 
