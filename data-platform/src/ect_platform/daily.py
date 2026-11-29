@@ -15,7 +15,7 @@ from datetime import timedelta
 
 from .config import EPOCH, GCP_PROJECT, LOCATION, MAX_BYTES_BILLED, OUTPUT_DIR, RAW_DATASET
 from .generate import generate, yesterday
-from .load import load_day
+from .load import ensure_all_tables, load_day
 
 
 def last_loaded_day(client, bigquery):
@@ -47,6 +47,8 @@ def main(argv=None):
             load_day(client, bigquery, day, dry_run=False)
             summary["days"].append({"batch_date": day.isoformat(),
                                     "rows": {t: m["rows"] for t, m in manifests[day]["tables"].items()}})
+    elif not args.dry_run:
+        ensure_all_tables(client, bigquery)   # nothing to load: still make sure no raw table is missing
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     (OUTPUT_DIR / "last_run.json").write_text(json.dumps(summary, indent=2) + "\n")
 

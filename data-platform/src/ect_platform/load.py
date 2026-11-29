@@ -9,7 +9,9 @@ Each raw table is partitioned by `_batch_date`. A day's batch is written into th
 partition only (replacing that partition if it was loaded before), so:
   * history accumulates day by day and is never overwritten (append-only by day), and
   * re-running a day is safe: it can't create duplicates.
-Tables are created on first load with their schema, description and labels.
+Tables are created on first load with their schema, description and labels. Every registered
+table is created, even one with no rows yet (for example training completions, which start
+2026-12-01), so dbt never reads a raw table that doesn't exist.
 Load jobs are free in BigQuery; they don't count against the query quota.
 """
 import argparse
@@ -37,12 +39,23 @@ def _ensure_table(client, bigquery, table: str):
         return client.create_table(t)
 
 
+def ensure_all_tables(client, bigquery, skip=()) -> None:
+    """Create any registered raw table that doesn't exist yet (empty, with its schema and labels)."""
+    for table in TABLES:
+        if table not in skip:
+            _ensure_table(client, bigquery, table)
+
+
 def load_day(client, bigquery, day: date, dry_run: bool) -> None:
     folder = OUTPUT_DIR / day.isoformat()
     manifest_path = folder / "manifest.json"
     if not manifest_path.exists():
         raise SystemExit(f"No batch for {day}. Run: uv run ect-generate --date {day}")
     manifest = json.loads(manifest_path.read_text())
+    if not dry_run:
+        # The manifest lists only tables with rows that day; create the rest empty so their
+        # dbt staging models can run (an empty table, not a missing one).
+        ensure_all_tables(client, bigquery, skip=manifest["tables"])
     for table, info in manifest["tables"].items():
         target = f"{GCP_PROJECT}.{RAW_DATASET}.{table}${day:%Y%m%d}"
         if dry_run:
@@ -82,9 +95,11 @@ def load_range_bulk(client, bigquery, days: list[date], dry_run: bool) -> list[d
     for table in TABLES:
         files = [OUTPUT_DIR / d.isoformat() / f"{table}.jsonl" for d in days if table in manifests[d]["tables"]]
         rows = sum(manifests[d]["tables"][table]["rows"] for d in days if table in manifests[d]["tables"])
-        if not files:
-            continue
         target = f"{GCP_PROJECT}.{RAW_DATASET}.{table}"
+        if not files:
+            if not dry_run:
+                _ensure_table(client, bigquery, table)   # no rows in the range yet: create it empty
+            continue
         if dry_run:
             print(f"  [dry run] would bulk-load {rows:>7} rows from {len(files)} day(s) -> {target}")
             continue
