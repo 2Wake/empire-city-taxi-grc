@@ -18,11 +18,11 @@ Running log of all work, decisions and open items. It's the source for progress 
 - [ ] **Access control:** simulated access live (ACC-01–07). The 79 unclassified new columns stay as an audit finding (don't fix). Real role accounts and the daily access check built (2026-11-24); access logs come with Phase 2.
 - [x] **Atlassian (Jira + Confluence):** site, MCP and docs/tickets split all done (2026-11-24).
 - [x] **Policy set (SOC 2 + ISO 27001 + PCI DSS) + policy register:** GOV-1 Done (2026-11-28).
-- [ ] **Common Control Framework (GOV-191):** policies → controls → frameworks → tests, as dbt seeds and models. Start with GOV-192 (DOC-11 decisions D1 to D3, then PRC-06). Target end of December 2026, then readiness assessment about March 2027.
+- [ ] **Common Control Framework (GOV-191), one plan with the portal:** DOC-11 v0.1 and PRC-06 v0.2 drafted (decisions D1 to D6, 2026-11-30); next their simulated CISO approval with the STD-01 v2.2 note and an announcement post. Then GOV-194 control catalog in 3 batches → GOV-195 → GOV-196 → GOV-197 policy pages and GOV-198 Home scorecard → GOV-193 framework catalogs and coverage. Target end of December 2026, then readiness assessment about March 2027.
 - [ ] **DQ rule ownership:** add `proposed_by` (steward), `approved_by` (owner) and `approval_status` to `dq_rules.csv`. The 23 current rules are hub-drafted proposals awaiting steward and owner sign-off.
 - [ ] **Council roles and responsibilities (federated model):** flesh out each council member's duties, decision rights and time commitment; hub vs. domain (spoke) responsibilities; steward duties including DQ rule authoring.
 - [x] ~~Collate~~: dropped 2026-11-25 (company email and wait list; connecting needs a key). Replaced by Knowledge Catalog.
-- [ ] **ECT Data & Governance Portal (GOV-179, private):** POL-03 slice built (`uv run ect-portal`). Next: Home scorecard, lineage, DQ, ownership, compliance pages; phase 2 history and Jira.
+- [ ] **ECT Data & Governance Portal (GOV-179, private):** POL-03 slice built (`uv run ect-portal`). Policy pages now come from the CCF (GOV-197); Home scorecard is GOV-198. Lineage after the GOV-168 cost check; a findings and risks page isn't needed (owner, 2026-11-30).
 - [ ] **Knowledge Catalog (STD-02, DRAFT v0.3):** council decides D2 to D4, then the one-time import and daily extract (GOV-167), Looker Studio tables, and a DOC-02 entry. Lineage cost check on or after 2026-12-02 (GOV-168).
 - [ ] **First council meeting, Tuesday 2026-12-01** (agenda and review pack: Confluence 1015810; Jira GOV-171). After it: write the minutes, log decisions as `GV-D-###`, revise STD-02 to v0.3, move the charter to Confluence if adopted, and update the register for the 30 proposed rows.
 - [ ] **Monitoring gaps (R-003, to 2027-01-31):** the Google-side watchdog is live and tested (GOV-170 Done). The daily run starts at 05:17 UTC with backup starts at 08:17 and 11:17 UTC, which skip if today is already refreshed (2026-11-28). GitHub dropped the 11-27 run entirely. If it keeps missing days, consider starting the run from Google's side.
@@ -30,6 +30,32 @@ Running log of all work, decisions and open items. It's the source for progress 
 - [ ] **Deadlines:** O7 log lock (GOV-185; lock between 12-26 and 12-31) and the first Atlassian export (GOV-158), both by 2026-12-31. Training campaign due 2027-02-24 (R-005 expires 01-31: renew or close). Vendor due diligence (R-004) and R-008 page change control by 02-28. Done 11-28: DOC-03, rebuild test, training courses. **12-09:** policy and DOC-04 acknowledgments (blog 950312; GOV-107, GOV-108).
 - [ ] **Register approvals:** 30 rows still `proposed`. On the 12-01 agenda (item 4.3).
 - [ ] **Clean up merged branches** on GitHub (`five-tier-classification`, `governance-council`). The user asked to keep them for now.
+
+---
+
+## 2026-11-30 — Tickets closed; portal and CCF merged into one plan; DOC-11 and PRC-06 drafted (GOV-192)
+
+- **Daily run 11-30:** none of the three scheduled starts ran by 16:45 UTC; a run started at 16:48 and passed. Security review: **0 alerts**, all nine ACC counts unchanged. **GOV-190's open item is closed** (comment on the ticket): the PR #34 fix works.
+- **Tickets closed (owner approval), each with a closing comment that includes "what this teaches":** GOV-110 (training), GOV-111 (findings routing setup), GOV-156 (PCI terminal and script records), GOV-161 (HR checks). All delivered in PR #26.
+- **GOV-112 kept open (owner):** since 11-29 it is the December report itself, so it closes when that report is sent (by 12-31).
+- **Findings rule confirmed (owner):** findings stay open until audit validation. Several now have fixes in place (F4, F11, F31, F32, F33, F34), but their tickets aren't closed.
+- **Portal re-plan (owner):** a findings and risks page isn't needed. Policy statements are mapped like POL-03, and a Home scorecard is added.
+  - **Lesson recorded:** the portal was built view-first, after the tool decision (Collate dropped, CSFaaS rejected), before the control model. Six drafted portal tickets duplicated GOV-194 to GOV-197, so they weren't created.
+  - Instead: GOV-192 gains D4 to D6; GOV-194 gains traceability fields and 3 batches; GOV-197 leads with per-policy pages; **GOV-198 Home scorecard** is new (under GOV-179). GOV-193 moves after GOV-194. Re-plan comment on GOV-191.
+  - **Traceability gap (owner's observation):** the POL-03 tiles show "Statement N" but not the policy version or a link. POL-03 v2.0 renumbered statements 14–15 to 15–16, so numbers alone aren't stable. Fixed in the design: stable control IDs plus policy, version, statement and Confluence link on each link row.
+- **GOV-147 (F35) note:** CLS-01 to CLS-08 are also missing from `dq_rules.csv`. Recorded, not fixed.
+- **Decisions D1 to D6 (owner, GOV-192):**
+  - **D1:** PCI DSS v4.0.1 + SOC 2 (Security, Availability, Confidentiality) + ISO 27001:2022 Annex A, mapping only. NIST 800-53 and SOC 2 Privacy and Processing Integrity are out, with reasons.
+  - **D2:** control IDs `ECT-<domain>-##`, 14 domains. Policy statements link through a separate file (`ccf_control_statements.csv`), because one control serves several statements and frameworks. IDs are never reused.
+  - **D3:** the CCF files in the repo are the master, changed by PR with CISO approval. STD-01 gets a one-line note (v2.2) at approval.
+  - **D4:** evidence log for manual controls (`ccf_control_evidence.csv`); never backdated.
+  - **D5:** only requirement-setting statements are controls; the rest are recorded as "not a control" with a reason.
+  - **D6:** catalog built in 3 batches (POL-02/07/09/10; POL-03/04/11/13; POL-01/05/06/08/12/14/15).
+- **Confluence:**
+  - **DOC-11 Common Control Framework: Method** (page 1016260, Documents folder), DRAFT v0.1, from the Supporting Document Template. Open question Q1: the company profile says ISO certification is "in progress", while D1 is mapping only; the CISO settles it at approval.
+  - **PRC-06** updated to DRAFT v0.2: six files, statement links, "not a control" rows, renumbered statements, check names, and a new Part D for manual evidence.
+  - **Policy Register v26:** DOC-11 row, PRC-06 at 0.2, change-log entry. The register seed matches (this PR).
+- **Next:** owner reviews DOC-11 and PRC-06 → simulated CISO approval with the STD-01 v2.2 note → one announcement post → GOV-192 closes → GOV-194 batch 1 (POL-02, 07, 09, 10).
 
 ---
 
