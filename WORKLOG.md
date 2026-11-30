@@ -17,7 +17,8 @@ Running log of all work, decisions and open items. It's the source for progress 
 - [x] **GitHub Actions daily refresh:** live since 2026-11-24. Runs daily at 05:17 UTC (00:17 New York; moved from 05:30 New York on 2026-11-27, GOV-123), keyless, and writes run records to `data-platform/run-records/`.
 - [ ] **Access control:** simulated access live (ACC-01–07). The 79 unclassified new columns stay as an audit finding (don't fix). Real role accounts and the daily access check built (2026-11-24); access logs come with Phase 2.
 - [x] **Atlassian (Jira + Confluence):** site, MCP and docs/tickets split all done (2026-11-24).
-- [ ] **Policy set (SOC 2 + ISO 27001 + PCI DSS) + policy register:** tracked in Jira epic GOV-1. Then a **Common Control Framework** (CCF) as dbt seeds mapping policies → controls → frameworks → automated checks.
+- [x] **Policy set (SOC 2 + ISO 27001 + PCI DSS) + policy register:** GOV-1 Done (2026-11-28).
+- [ ] **Common Control Framework (GOV-191):** policies → controls → frameworks → tests, as dbt seeds and models. Start with GOV-192 (DOC-11 decisions D1 to D3, then PRC-06). Target end of December 2026, then readiness assessment about March 2027.
 - [ ] **DQ rule ownership:** add `proposed_by` (steward), `approved_by` (owner) and `approval_status` to `dq_rules.csv`. The 23 current rules are hub-drafted proposals awaiting steward and owner sign-off.
 - [ ] **Council roles and responsibilities (federated model):** flesh out each council member's duties, decision rights and time commitment; hub vs. domain (spoke) responsibilities; steward duties including DQ rule authoring.
 - [x] ~~Collate~~: dropped 2026-11-25 (company email and wait list; connecting needs a key). Replaced by Knowledge Catalog.
@@ -31,6 +32,31 @@ Running log of all work, decisions and open items. It's the source for progress 
 - [ ] **Clean up merged branches** on GitHub (`five-tier-classification`, `governance-council`). The user asked to keep them for now.
 
 ---
+
+## 2026-11-29 (evening) — SOC 2 readiness view; Common Control Framework set up (GOV-191); GOV-190
+
+- **GOV-190** (triage of the re-run's 7 ACC alerts): created and closed with owner approval. They were false alerts caused by the baseline bug fixed in PR #34. Confirm on the 11-30 run.
+- **Owner asked whether ECT is ready for a SOC 2 Type 2. Answer: no.** The portal isn't the blocker. The reasons:
+  - Controls have operated for about a week; a Type 2 needs 3 to 12 months.
+  - The recurring controls haven't run even once.
+  - Exceptions R-003 to R-006 are still open.
+  - The log lock (GOV-185) and vendor due diligence (GOV-178) aren't done.
+  - There's no mapping to the SOC 2 criteria.
+  - Planned path:
+    1. Control framework in December.
+    2. First quarterly cycle and exceptions closed by about March 2027.
+    3. Readiness assessment, then optionally a Type 1.
+    4. Type 2 observation April to September 2027.
+    5. Simulated Type 2 report in Q4 2027 (Project 2).
+- **Common Control Framework, owner approval.**
+  - Epic **GOV-191**, with tasks GOV-192 (DOC-11 method and decisions D1 to D3), GOV-193 (requirement catalogs), GOV-194 (control catalog), GOV-195 (mappings and test links), GOV-196 (dbt models and CCF-01 to CCF-04 checks) and GOV-197 (portal tabs).
+  - It replaces the Project 2 control matrix (`02-soc2-iso-audit/control-matrix.csv`, 26 controls) and keeps a crosswalk to it.
+  - Recommended scope: SOC 2 Security, Availability and Confidentiality; ISO 27001:2022 Annex A plus clauses 4 to 10; PCI DSS v4.0.1. NIST 800-53 dropped for now.
+  - **Copyright rule:** the seeds store requirement IDs and ECT's own short titles only, because the repo is public.
+- **Owner request: learn as we go,** toward a GRC or governance lead role. Each task states the skill it builds; Claude explains each step before building it; closing comments include "what this teaches".
+- **Confluence:**
+  - **PRC-06** *How to map a policy or framework in the Common Control Framework* (page 1016230), DRAFT v0.1. It covers a new or changed policy, a new framework, and a new framework version. It's finished and approved with DOC-11 in GOV-192. Added to the Policy Register (v25) and to the register seed (this PR).
+  - **Guide: the Common Control Framework for GRC leads** (page 1048742), a guideline (STD-01 s3: not governed). It covers terms, the three frameworks, control design, mapping, testing and sampling, where ECT's pieces fit, a GRC lead skills self-check, and 8 questions with answers.
 
 ## 2026-11-29 (afternoon) — Re-run after PR #33: data fixed; 7 false access alerts (fix in this PR); Jira epics
 
