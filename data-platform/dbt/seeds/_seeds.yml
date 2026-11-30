@@ -145,7 +145,7 @@ seeds:
     description: >
       Common Control Framework (DOC-11, PRC-06): one row per ECT control, ID ECT-<domain>-## (never reused),
       with a plain-language description, how it is tested, owner role, frequency, type, nature and key flag.
-      Short titles only; policy wording stays in Confluence. Built in batches (GOV-194; batch 1: POL-02, 07, 09, 10; batch 2: POL-03, 04, 11, 13).
+      Short titles only; policy wording stays in Confluence. Built in batches (GOV-194; batch 1: POL-02, 07, 09, 10; batch 2: POL-03, 04, 11, 13; batch 3: POL-01, 05, 06, 08, 12, 14, 15). All 15 policies mapped.
     config:
       labels: {domain: governance, layer: staging, data_owner: ciso, data_steward: data-governance-manager, classification: internal, source_system: governance, data_origin: synthetic, contains_pii: "false", pci_scope: "false", retention: indefinite}
     columns:
@@ -186,7 +186,7 @@ seeds:
   - name: ccf_control_tests
     description: >
       How each control is tested: a data-quality rule, role-access test, configuration check, security-review
-      alert, daily check or recurring Jira task, with full or partial coverage and where the evidence lives.
+      alert, daily check, recurring Jira task, a governance model (dbt_model) or Jira records (jira_records), with full or partial coverage and where the evidence lives.
       A control with no row has no test yet: a recorded gap, never an invented test (PRC-06). GOV-194/GOV-195.
     config:
       labels: {domain: governance, layer: staging, data_owner: ciso, data_steward: data-governance-manager, classification: internal, source_system: governance, data_origin: synthetic, contains_pii: "false", pci_scope: "false", retention: indefinite}
