@@ -18,7 +18,7 @@ Running log of all work, decisions and open items. It's the source for progress 
 - [ ] **Access control:** simulated access live (ACC-01–07). The 79 unclassified new columns stay as an audit finding (don't fix). Real role accounts and the daily access check built (2026-11-24); access logs come with Phase 2.
 - [x] **Atlassian (Jira + Confluence):** site, MCP and docs/tickets split all done (2026-11-24).
 - [x] **Policy set (SOC 2 + ISO 27001 + PCI DSS) + policy register:** GOV-1 Done (2026-11-28).
-- [ ] **Common Control Framework (GOV-191), one plan with the portal:** GOV-192 done 2026-11-30: DOC-11 v1.0, PRC-06 v1.0 and STD-01 v2.2 approved [Simulated] and announced (blog 1048777). Next: GOV-194 control catalog in 3 batches (batch 1: POL-02, 07, 09, 10) → GOV-195 → GOV-196 → GOV-197 policy pages and GOV-198 Home scorecard → GOV-193 framework catalogs and coverage. Target end of December 2026, then readiness assessment about March 2027.
+- [ ] **Common Control Framework (GOV-191), one plan with the portal:** GOV-192 done 2026-11-30. GOV-194 batch 1 (POL-02, 07, 09, 10) sorted with the owner and in PR (52 controls). Next: recurring tasks for untracked manual controls (drafts), batch 2 (POL-03, 04, 11, 13), batch 3 → GOV-195 → GOV-196 → GOV-197 policy pages (statements only) and GOV-198 Home scorecard → GOV-193 framework catalogs and coverage. Target end of December 2026, then readiness assessment about March 2027.
 - [ ] **DQ rule ownership:** add `proposed_by` (steward), `approved_by` (owner) and `approval_status` to `dq_rules.csv`. The 23 current rules are hub-drafted proposals awaiting steward and owner sign-off.
 - [ ] **Council roles and responsibilities (federated model):** flesh out each council member's duties, decision rights and time commitment; hub vs. domain (spoke) responsibilities; steward duties including DQ rule authoring.
 - [x] ~~Collate~~: dropped 2026-11-25 (company email and wait list; connecting needs a key). Replaced by Knowledge Catalog.
@@ -30,6 +30,22 @@ Running log of all work, decisions and open items. It's the source for progress 
 - [ ] **Deadlines:** O7 log lock (GOV-185; lock between 12-26 and 12-31) and the first Atlassian export (GOV-158), both by 2026-12-31. Training campaign due 2027-02-24 (R-005 expires 01-31: renew or close). Vendor due diligence (R-004) and R-008 page change control by 02-28. Done 11-28: DOC-03, rebuild test, training courses. **12-09:** policy and DOC-04 acknowledgments (blog 950312; GOV-107, GOV-108).
 - [ ] **Register approvals:** 30 rows still `proposed`. On the 12-01 agenda (item 4.3).
 - [ ] **Clean up merged branches** on GitHub (`five-tier-classification`, `governance-council`). The user asked to keep them for now.
+
+---
+
+## 2026-11-30 (evening) — GOV-194 batch 1: POL-02, 07, 09, 10 sorted into controls
+
+- **Owner sorted every statement** of POL-02 (20 incl. 16a), POL-07 (13), POL-09 (22) and POL-10 (18), after a plain-language explanation of each. Files: `ccf_controls.csv` (52 controls), `ccf_control_statements.csv` (74 links), `ccf_control_tests.csv` (45 test links), declared and tested in `seeds/_seeds.yml`.
+- **Owner decisions:**
+  - **Three layers stay** (policy statement → control → test), but people see statements only. Codes are internal plumbing. Why: frameworks map to controls; statements get renumbered; auditors test controls.
+  - **Portal (GOV-197 updated):** no codes on policy pages, even in details; a short plain title plus a Confluence link (wording stays in Confluence); a separate "Audit view" tab for controls and frameworks; 7 statuses, including "Not due yet" and "Background".
+  - **Merges** where one activity meets several statements (POL-02 1+2, 17+18; POL-09 1+2, 12+13; POL-10 10+14, 11+13). **Shared control** for record keeping: POL-07 5.12 and POL-10 18 → ECT-GV-01. POL-09 19 links to two controls.
+  - **Background** (nothing to test): POL-02 10 (conditional on card data); POL-09 4, 5 (log sources); POL-10 5, 6, 7 (not applicable today; statement 8 is the control that reconfirms it).
+  - **Pointer rule:** a statement that defers to another policy links to that policy's control (POL-09 7, 8, 16; POL-10 12), or stays blank until its batch (POL-09 14, 20, 21).
+- **18 controls have no test yet**, recorded as gaps rather than invented. Several are already findings (F13, F15, F16, GOV-89). CM-09 is "partial": unticketed console changes can't be found.
+- **New finding F36 (GOV-199):** 4 of 9 configuration-check labels cite the wrong statement (CFG-02, 03, 08, 09). Also, the ACC-02 and ACC-03 labels are swapped (comment on GOV-199). Not fixed (findings rule). The CCF links them correctly.
+- **Concentration risk noted:** 11 of POL-07's 13 statements depend on the quarterly change sample (GOV-182).
+- **Next:** draft recurring Jira tasks for manual controls with none (POL-09 17, 22; POL-10 1, 17 and the vulnerability sample). Then batch 2.
 
 ---
 

@@ -1,0 +1,46 @@
+control_id,test_type,test_ref,test_name,coverage,evidence_location,note
+ECT-AC-01,dq_rule,ACC-01,Active grant is allowed by the access policy matrix,full,marts.fct_dq_findings; daily run record (records branch),
+ECT-AC-01,role_access_test,ACC-08,Role account has access the matrix doesn't allow (excess),full,marts.fct_role_access_tests; daily run record (records branch),
+ECT-AC-01,role_access_test,ACC-09,Role account lacks access the matrix allows (missing),full,marts.fct_role_access_tests; daily run record (records branch),
+ECT-AC-01,config_check,CFG-01,Project roles match the access matrix,full,"monthly configuration check results (records branch, data-platform/config-checks/)",
+ECT-AC-01,security_alert,RAW_UNAPPROVED,raw read by an identity not approved for it,full,"daily run record, security review section (records branch); triage tickets",
+ECT-AC-02,dq_rule,ACC-06,Approval and request ticket recorded,full,marts.fct_dq_findings; daily run record (records branch),
+ECT-AC-02,dq_rule,ACC-07,Approved by the role the policy names,full,marts.fct_dq_findings; daily run record (records branch),
+ECT-AC-03,dq_rule,ACC-04,Not approved by the person receiving access,full,marts.fct_dq_findings; daily run record (records branch),
+ECT-AC-05,dq_rule,ACC-03,Access no longer needed revoked within 5 business days of a department change,full,marts.fct_dq_findings; daily run record (records branch),The rule's own label cites POL-02 st. 7; movers are statement 6 (GOV-199 comment).
+ECT-AC-06,dq_rule,ACC-02,Access revoked within 24 hours of the employee leaving,full,marts.fct_dq_findings; daily run record (records branch),The rule's own label cites POL-02 st. 6; leavers are statement 7 (GOV-199 comment).
+ECT-AC-07,dq_rule,ACC-05,Time-bound access ends at its expiry date,full,marts.fct_dq_findings; daily run record (records branch),
+ECT-AC-08,recurring_task,GOV-180,Quarterly access review (POL-02),full,Jira GOV-180 quarterly tasks,
+ECT-AC-11,recurring_task,GOV-180,Quarterly access review (POL-02),full,Jira GOV-180 quarterly tasks,
+ECT-AC-12,config_check,CFG-04,No user-managed service account keys,full,"monthly configuration check results (records branch, data-platform/config-checks/)",
+ECT-AC-12,security_alert,SA_KEY_CREATED,Service account key created,full,"daily run record, security review section (records branch); triage tickets",
+ECT-AC-13,recurring_task,GOV-180,Quarterly access review (POL-02),full,Jira GOV-180 quarterly tasks,
+ECT-AC-14,config_check,CFG-02,"Basic roles (owner, editor, viewer) held by the maintainer only",partial,"monthly configuration check results (records branch, data-platform/config-checks/)",The check's own label cites POL-02 st. 3; it tests statement 16 (GOV-199).
+ECT-AC-14,security_alert,IAM_CHANGED,IAM policy changed on the project or a dataset,partial,"daily run record, security review section (records branch); triage tickets",
+ECT-AC-14,recurring_task,GOV-180,Quarterly access review (POL-02),partial,Jira GOV-180 quarterly tasks,
+ECT-AC-16,recurring_task,GOV-180,Quarterly access review (POL-02),full,Jira GOV-180 quarterly tasks,
+ECT-AC-17,role_access_test,ACC-10,Role access check errored (no result),full,marts.fct_role_access_tests; daily run record (records branch),
+ECT-AC-17,security_alert,ACC_FINDING,"Daily access check finding, new or increased",full,"daily run record, security review section (records branch); triage tickets",
+ECT-CM-01,recurring_task,GOV-182,Quarterly change sample review (POL-07),full,Jira GOV-182 quarterly tasks,
+ECT-CM-02,recurring_task,GOV-189,Annual compliance cycle,full,Jira GOV-189 annual tasks,
+ECT-CM-03,config_check,CFG-07,main requires a pull request (ruleset),partial,"monthly configuration check results (records branch, data-platform/config-checks/)",Proves pull requests are required; description completeness is checked by the sample.
+ECT-CM-03,recurring_task,GOV-182,Quarterly change sample review (POL-07),partial,Jira GOV-182 quarterly tasks,
+ECT-CM-04,recurring_task,GOV-182,Quarterly change sample review (POL-07),full,Jira GOV-182 quarterly tasks,
+ECT-CM-05,recurring_task,GOV-182,Quarterly change sample review (POL-07),full,Jira GOV-182 quarterly tasks,
+ECT-CM-06,recurring_task,GOV-182,Quarterly change sample review (POL-07),full,Jira GOV-182 quarterly tasks,
+ECT-CM-07,recurring_task,GOV-182,Quarterly change sample review (POL-07),full,Jira GOV-182 quarterly tasks,
+ECT-CM-08,recurring_task,GOV-182,Quarterly change sample review (POL-07),full,Jira GOV-182 quarterly tasks,
+ECT-CM-09,recurring_task,GOV-182,Quarterly change sample review (POL-07),partial,Jira GOV-182 quarterly tasks,"Samples console changes that have tickets; nothing compares the audit log with tickets, so unticketed changes aren't found (completeness gap; F5, GOV-87)."
+ECT-CM-10,recurring_task,GOV-182,Quarterly change sample review (POL-07),full,Jira GOV-182 quarterly tasks,
+ECT-CM-11,recurring_task,GOV-182,Quarterly change sample review (POL-07),full,Jira GOV-182 quarterly tasks,
+ECT-CM-12,recurring_task,GOV-182,Quarterly change sample review (POL-07),full,Jira GOV-182 quarterly tasks,
+ECT-GV-01,recurring_task,GOV-182,Quarterly change sample review (POL-07),partial,Jira GOV-182 quarterly tasks,Covers change records only; vulnerability records aren't sampled yet.
+ECT-LM-01,config_check,CFG-03,Data Access audit logs on for IAM and STS,partial,"monthly configuration check results (records branch, data-platform/config-checks/)","Proves Google Cloud logging is on; GitHub, Atlassian and simulated systems aren't checked. The check's own label cites POL-09 st. 2 (GOV-199)."
+ECT-LM-02,config_check,CFG-03,Data Access audit logs on for IAM and STS,full,"monthly configuration check results (records branch, data-platform/config-checks/)",The check's own label cites POL-09 st. 2; it tests statement 3 (GOV-199).
+ECT-LM-05,security_alert,LOGGING_CHANGED,"Logging changed: routing, exclusions, bucket retention or Data Access settings",full,"daily run record, security review section (records branch); triage tickets",
+ECT-LM-07,config_check,CFG-06,_Default log bucket keeps logs 400 days,full,"monthly configuration check results (records branch, data-platform/config-checks/)",
+ECT-LM-08,daily_check,ect-security-review,Daily security review of the previous day's logs,full,"daily run record, security review section (records branch); triage tickets",
+ECT-LM-10,daily_check,ect-watchdog,Daily run completed by 12:00 New York,full,GitHub Actions watchdog workflow runs,
+ECT-VM-02,config_check,CFG-08,Actions pinned to a full commit,partial,"monthly configuration check results (records branch, data-platform/config-checks/)",The check's own label cites POL-10 st. 1; it tests statement 2 (GOV-199). The 5-day triage isn't checked (F13).
+ECT-VM-02,config_check,CFG-09,Dependabot vulnerability alerts on,partial,"monthly configuration check results (records branch, data-platform/config-checks/)",The check's own label cites POL-10 st. 1; it tests statement 2 (GOV-199).
+ECT-VM-04,daily_check,ect-config-check,The configuration check ran (monthly),full,"monthly configuration check results (records branch, data-platform/config-checks/)",

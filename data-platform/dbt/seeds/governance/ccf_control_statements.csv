@@ -1,0 +1,75 @@
+policy_id,policy_version,statement,statement_title,link_type,control_id,points_to,reason,confluence_page_id
+POL-02,2.0,1,Access only through approved roles,control,ECT-AC-01,,,557061
+POL-02,2.0,2,Raw and staging data limited to listed roles,control,ECT-AC-01,,,557061
+POL-02,2.0,3,Every grant approved before access,control,ECT-AC-02,,,557061
+POL-02,2.0,4,No one approves their own access,control,ECT-AC-03,,,557061
+POL-02,2.0,5,Joiners get access from their start date,control,ECT-AC-04,,,557061
+POL-02,2.0,6,Movers lose old access within 5 days,control,ECT-AC-05,,,557061
+POL-02,2.0,7,Leavers lose access within 24 hours,control,ECT-AC-06,,,557061
+POL-02,2.0,8,Temporary access ends on time,control,ECT-AC-07,,,557061
+POL-02,2.0,9,Card-entry access approved by the CISO,control,ECT-AC-08,,,557061
+POL-02,2.0,10,"If card data is ever stored, keep it separate",background,,,Conditional: no ECT system holds card data (DOC-01 v2.0); becomes a control if card data is ever approved under POL-04 statement 2.,557061
+POL-02,2.0,11,One named account per person,control,ECT-AC-09,,,557061
+POL-02,2.0,12,MFA on for everyone,control,ECT-AC-10,,,557061
+POL-02,2.0,13,Service accounts owned and limited,control,ECT-AC-11,,,557061
+POL-02,2.0,14,No service account keys,control,ECT-AC-12,,,557061
+POL-02,2.0,15,Acting as a service account approved,control,ECT-AC-13,,,557061
+POL-02,2.0,16,Admin access kept to a few,control,ECT-AC-14,,,557061
+POL-02,2.0,16a,Emergency admin account controlled,control,ECT-AC-15,,,557061
+POL-02,2.0,17,Access reviewed every quarter,control,ECT-AC-16,,,557061
+POL-02,2.0,18,Unneeded access removed after review,control,ECT-AC-16,,,557061
+POL-02,2.0,19,Access checks run daily,control,ECT-AC-17,,,557061
+POL-07,1.1,5.1,Every change classified and recorded,control,ECT-CM-01,,,557087
+POL-07,1.1,5.2,Standard change list reviewed yearly,control,ECT-CM-02,,,557087
+POL-07,1.1,5.3,Code changes only through pull requests,control,ECT-CM-03,,,557087
+POL-07,1.1,5.4,Changes approved by someone else,control,ECT-CM-04,,,557087
+POL-07,1.1,5.5,Data owners approve governance file changes,control,ECT-CM-05,,,557087
+POL-07,1.1,5.6,Tests pass before merge,control,ECT-CM-06,,,557087
+POL-07,1.1,5.7,Generator changes versioned,control,ECT-CM-07,,,557087
+POL-07,1.1,5.8,Every change can be undone,control,ECT-CM-08,,,557087
+POL-07,1.1,5.9,Console changes ticketed and evidenced,control,ECT-CM-09,,,557087
+POL-07,1.1,5.10,Emergency changes approved after the fact,control,ECT-CM-10,,,557087
+POL-07,1.1,5.11,Card-entry changes approved by the CISO,control,ECT-CM-11,,,557087
+POL-07,1.1,5.12,Change records kept 12 months,control,ECT-GV-01,,,557087
+POL-07,1.1,5.13,Quarterly change sample done,control,ECT-CM-12,,,557087
+POL-09,1.1,1,Required events logged,control,ECT-LM-01,,,557400
+POL-09,1.1,2,"Log entries show who, what, when and where",control,ECT-LM-01,,,557400
+POL-09,1.1,3,Google Cloud audit logs switched on,control,ECT-LM-02,,,557400
+POL-09,1.1,4,Which GitHub records count as logs,background,,,Describes the log sources available for GitHub; sets no requirement of its own.,557400
+POL-09,1.1,5,Which Atlassian records count as logs,background,,,Describes the records available on the Atlassian Free plan; sets no requirement of its own.,557400
+POL-09,1.1,6,No secrets in logs,control,ECT-LM-03,,,557400
+POL-09,1.1,7,New systems logging before go-live,pointer,ECT-CM-12,POL-07,Confirmed in the change record under POL-07; tested by the quarterly change sample.,557400
+POL-09,1.1,8,Log access limited,pointer,ECT-AC-16,POL-02,Granted and reviewed under POL-02; tested by the quarterly access review.,557400
+POL-09,1.1,9,Logs can't be edited or deleted,control,ECT-LM-04,,,557400
+POL-09,1.1,10,Logging changes raise an alert,control,ECT-LM-05,,,557400
+POL-09,1.1,11,Clocks synchronized,control,ECT-LM-06,,,557400
+POL-09,1.1,12,Audit logs kept 12 months,control,ECT-LM-07,,,557400
+POL-09,1.1,13,Other logs kept 90 days,control,ECT-LM-07,,,557400
+POL-09,1.1,14,Logs kept longer for incidents or legal holds,pointer,,POL-08; POL-13,Retention for incidents and legal holds is set by POL-08 and POL-13; linked when batch 3 maps them.,557400
+POL-09,1.1,15,Security events reviewed daily,control,ECT-LM-08,,,557400
+POL-09,1.1,16,Alert changes approved by the CISO,pointer,ECT-CM-12,POL-07,Recorded as a change under POL-07; tested by the quarterly change sample.,557400
+POL-09,1.1,17,Monthly GitHub and Atlassian log review,control,ECT-LM-09,,,557400
+POL-09,1.1,18,Missed daily run detected by noon,control,ECT-LM-10,,,557400
+POL-09,1.1,19,Every review leaves a record,control,ECT-LM-08,,,557400
+POL-09,1.1,19,Every review leaves a record,control,ECT-LM-09,,,557400
+POL-09,1.1,20,Confirmed incidents handled under POL-08,pointer,,POL-08,Incident handling is POL-08's requirement; linked when batch 3 maps POL-08.,557400
+POL-09,1.1,21,"Monitoring only for security, with notice",pointer,,POL-01; POL-05,The monitoring notice is required by POL-01 statement 11 and POL-05; linked when batch 3 maps them.,557400
+POL-09,1.1,22,Quarterly check that every daily review happened,control,ECT-LM-11,,,557400
+POL-10,1.0,1,Asset inventory kept and reviewed quarterly,control,ECT-VM-01,,,458990
+POL-10,1.0,2,"Dependency alerts on, triaged, actions pinned",control,ECT-VM-02,,,458990
+POL-10,1.0,3,Secret scanning stays on; leaked secrets revoked,control,ECT-VM-03,,,458990
+POL-10,1.0,4,Cloud configuration checked quarterly,control,ECT-VM-04,,,458990
+POL-10,1.0,5,Internal vulnerability scans,background,,,Not applicable today: no ECT-operated system is in PCI scope (statement 8; DOC-01 section 5).,458990
+POL-10,1.0,6,External (ASV) scans,background,,,Not applicable today: no ECT-operated system is in PCI scope (statement 8; DOC-01 section 5).,458990
+POL-10,1.0,7,Penetration testing,background,,,Not applicable today: no ECT-operated system is in PCI scope (statement 8; DOC-01 section 5).,458990
+POL-10,1.0,8,Not applicable reconfirmed at each scope check,control,ECT-VM-05,,,458990
+POL-10,1.0,9,Work devices supported and auto-updating,control,ECT-VM-06,,,458990
+POL-10,1.0,10,Vulnerabilities rated by severity,control,ECT-VM-07,,,458990
+POL-10,1.0,11,Vulnerabilities fixed by the deadline,control,ECT-VM-08,,,458990
+POL-10,1.0,12,Fixes go through change management,pointer,ECT-CM-01,POL-07,Fixes are changes under POL-07; tested with every other change.,458990
+POL-10,1.0,13,Fixes proven before closing,control,ECT-VM-08,,,458990
+POL-10,1.0,14,Serious vulnerabilities ticketed,control,ECT-VM-07,,,458990
+POL-10,1.0,15,Exception requested before a deadline is missed,control,ECT-VM-09,,,458990
+POL-10,1.0,16,No end-of-life software,control,ECT-VM-10,,,458990
+POL-10,1.0,17,Quarterly vulnerability report to the CISO,control,ECT-VM-11,,,458990
+POL-10,1.0,18,Vulnerability records kept 12 months,control,ECT-GV-01,,,458990
