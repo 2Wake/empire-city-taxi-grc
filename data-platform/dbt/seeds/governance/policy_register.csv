@@ -1,5 +1,5 @@
 doc_id,title,doc_type,owner_role,approver_roles,status,version,approval_date,next_review_date,jira_key,confluence_page_id
-STD-01,Policy Management Standard,standard,ciso,ciso,approved,2.1,2026-11-24,2027-11-24,GOV-3,327917
+STD-01,Policy Management Standard,standard,ciso,ciso,approved,2.2,2026-11-24,2027-11-24,GOV-3,327917
 STD-02,Data Catalog & Metadata Standard,standard,cdo,data-governance-council,draft,0.3,,,GOV-166,786433
 DOC-01,PCI DSS Scope & Cardholder Data Flow,supporting_document,ciso,ciso,approved,2.0,2026-11-25,2027-11-25,GOV-2,425996
 DOC-02,Approved Tools List,supporting_document,ciso,ciso,approved,2.0,2026-11-25,2027-11-25,GOV-76,458876
@@ -11,7 +11,7 @@ DOC-07,Business Impact Analysis,supporting_document,vp-operations,vp-operations,
 DOC-08,BC/DR Plan,supporting_document,vp-operations,vp-operations,approved,1.0,2026-11-28,2027-11-28,GOV-164,1015944
 DOC-09,Targeted Risk Analyses,supporting_document,ciso,ciso,approved,1.0,2026-11-28,2027-11-28,GOV-117,1114232
 DOC-10,Incident Response Plan,supporting_document,ciso,ciso,approved,1.0,2026-11-28,2027-11-28,GOV-176,950508
-DOC-11,Common Control Framework: Method,supporting_document,ciso,ciso,draft,0.1,,,GOV-192,1016260
+DOC-11,Common Control Framework: Method,supporting_document,ciso,ciso,approved,1.0,2026-11-30,2027-11-30,GOV-192,1016260
 POL-01,Information Security Policy,policy,ciso,ceo,approved,1.2,2026-11-24,2027-11-24,GOV-4,491531
 POL-02,Access Control Policy,policy,ciso,ciso,approved,2.0,2026-11-25,2027-11-25,GOV-5,557061
 POL-03,Data Classification & Handling Policy,policy,cdo,cdo,approved,2.0,2026-11-25,2027-11-25,GOV-6,426094
@@ -32,4 +32,4 @@ PRC-02,How to Report a Security Incident,procedure,ciso,ceo,approved,1.0,2026-11
 PRC-03,Manual Dispatch Procedure,procedure,vp-operations,vp-operations,approved,1.0,2026-11-28,2027-11-28,GOV-164,1015967
 PRC-04,How to onboard and offboard a driver,procedure,vp-driver-operations,vp-people;vp-driver-operations,approved,1.0,2026-11-28,2027-11-28,GOV-103,1114182
 PRC-05,Legal Holds and Deletion Requests,procedure,general-counsel,general-counsel,approved,1.0,2026-11-28,2027-11-28,GOV-164,1114198
-PRC-06,How to map a policy or framework in the Common Control Framework,procedure,ciso,ciso,draft,0.2,,,GOV-192,1016230
+PRC-06,How to map a policy or framework in the Common Control Framework,procedure,ciso,ciso,approved,1.0,2026-11-30,2027-11-30,GOV-192,1016230
