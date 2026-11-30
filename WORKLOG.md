@@ -18,7 +18,7 @@ Running log of all work, decisions and open items. It's the source for progress 
 - [ ] **Access control:** simulated access live (ACC-01–07). The 79 unclassified new columns stay as an audit finding (don't fix). Real role accounts and the daily access check built (2026-11-24); access logs come with Phase 2.
 - [x] **Atlassian (Jira + Confluence):** site, MCP and docs/tickets split all done (2026-11-24).
 - [x] **Policy set (SOC 2 + ISO 27001 + PCI DSS) + policy register:** GOV-1 Done (2026-11-28).
-- [ ] **Common Control Framework (GOV-191), one plan with the portal:** DOC-11 v0.1 and PRC-06 v0.2 drafted (decisions D1 to D6, 2026-11-30); next their simulated CISO approval with the STD-01 v2.2 note and an announcement post. Then GOV-194 control catalog in 3 batches → GOV-195 → GOV-196 → GOV-197 policy pages and GOV-198 Home scorecard → GOV-193 framework catalogs and coverage. Target end of December 2026, then readiness assessment about March 2027.
+- [ ] **Common Control Framework (GOV-191), one plan with the portal:** GOV-192 done 2026-11-30: DOC-11 v1.0, PRC-06 v1.0 and STD-01 v2.2 approved [Simulated] and announced (blog 1048777). Next: GOV-194 control catalog in 3 batches (batch 1: POL-02, 07, 09, 10) → GOV-195 → GOV-196 → GOV-197 policy pages and GOV-198 Home scorecard → GOV-193 framework catalogs and coverage. Target end of December 2026, then readiness assessment about March 2027.
 - [ ] **DQ rule ownership:** add `proposed_by` (steward), `approved_by` (owner) and `approval_status` to `dq_rules.csv`. The 23 current rules are hub-drafted proposals awaiting steward and owner sign-off.
 - [ ] **Council roles and responsibilities (federated model):** flesh out each council member's duties, decision rights and time commitment; hub vs. domain (spoke) responsibilities; steward duties including DQ rule authoring.
 - [x] ~~Collate~~: dropped 2026-11-25 (company email and wait list; connecting needs a key). Replaced by Knowledge Catalog.
@@ -30,6 +30,21 @@ Running log of all work, decisions and open items. It's the source for progress 
 - [ ] **Deadlines:** O7 log lock (GOV-185; lock between 12-26 and 12-31) and the first Atlassian export (GOV-158), both by 2026-12-31. Training campaign due 2027-02-24 (R-005 expires 01-31: renew or close). Vendor due diligence (R-004) and R-008 page change control by 02-28. Done 11-28: DOC-03, rebuild test, training courses. **12-09:** policy and DOC-04 acknowledgments (blog 950312; GOV-107, GOV-108).
 - [ ] **Register approvals:** 30 rows still `proposed`. On the 12-01 agenda (item 4.3).
 - [ ] **Clean up merged branches** on GitHub (`five-tier-classification`, `governance-council`). The user asked to keep them for now.
+
+---
+
+## 2026-11-30 (afternoon) — DOC-11, PRC-06 and STD-01 v2.2 approved; GOV-192 done
+
+- **Owner:** reviewed both drafts ("both look good") and answered Q1: **no ISO certification for now**. ISO 27001 Annex A is used for mapping only; revisit after the first SOC 2 Type 2 report.
+- **Simulated CISO approval (Victor Hale), 2026-11-30.** Evidence in the three places STD-01 s8 requires: the document control table, an approver comment, and the register.
+  - **DOC-11 Common Control Framework: Method v1.0** (page 1016260; comment 1114452). Q1 settled in sections 3 and 12. Next review 2027-11-30.
+  - **PRC-06 v1.0** (page 1016230; comment 950559). No changes from v0.2.
+  - **STD-01 v2.2**, a minor revision (page 327917; comment 1016299). Section 11 adds one bullet: the CCF data's master copy is in the repository, changed by PR with CISO approval; policy wording stays in Confluence.
+- **Policy Register v27** and the register seed (this PR): DOC-11 and PRC-06 approved 1.0; STD-01 2.2.
+- **Announcement** (STD-01 s11): blog 1048777, an email to policy owners, control owners and department heads. No acknowledgment needed.
+- **Company profile corrected** (`00-company/company-profile.md`): "ISO 27001:2022 (in progress)" now reads Annex A as a reference for mapping, and "ISO surveillance" is removed from the governance cadence.
+- **GOV-192 closed** with a closing comment.
+- **Next: GOV-194 batch 1** (POL-02, 07, 09, 10). Claude explains each statement before sorting it into control or not a control.
 
 ---
 

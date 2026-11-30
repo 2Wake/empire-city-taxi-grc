@@ -11,7 +11,7 @@
 | **Stage / size** | Private, ≈150 corporate employees, ≈1,200 affiliated drivers · founded 2019 |
 | **Headquarters** | Long Island City, Queens, NY (remote-friendly) |
 | **Hosting** | Google Cloud. The fictional design names a primary region (`us-east4`) and a DR region (`us-central1`); the real portfolio platform runs in one location (BigQuery `US`) and recovers by rebuilding from code and the generator (POL-15). |
-| **Compliance posture** | SOC 2 Type II (annual) · ISO 27001:2022 (in progress) · **PCI DSS** (card payments) · GDPR/CCPA · NYC TLC regulatory requirements |
+| **Compliance posture** | SOC 2 Type II (annual) · ISO 27001:2022 Annex A as a reference for control mapping (no certification goal for now; DOC-11, 2026-11-30) · **PCI DSS** (card payments) · GDPR/CCPA · NYC TLC regulatory requirements |
 
 ## What Empire City Taxi does
 
@@ -74,4 +74,4 @@ Vendor assessments run through the **Vendor Risk Assessment** tool in `/docs` an
 
 - **Security & GRC team**: a Security Engineering function plus a small GRC function (the role this portfolio simulates).
 - **Control ownership** follows a hub-and-spoke model: the GRC function owns the *framework and evidence process*; individual controls are owned by the teams that operate them (IT, Platform Engineering, Driver Operations, HR, etc.).
-- **Governance cadence**: quarterly risk review, quarterly access reviews, annual policy review, annual SOC 2 Type II, ISO surveillance on the ISO cycle, PCI attestation annually.
+- **Governance cadence**: quarterly risk review, quarterly access reviews, annual policy review, annual SOC 2 Type II, PCI attestation annually.
