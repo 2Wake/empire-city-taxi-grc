@@ -44,3 +44,45 @@ ECT-LM-10,daily_check,ect-watchdog,Daily run completed by 12:00 New York,full,Gi
 ECT-VM-02,config_check,CFG-08,Actions pinned to a full commit,partial,"monthly configuration check results (records branch, data-platform/config-checks/)",The check's own label cites POL-10 st. 1; it tests statement 2 (GOV-199). The 5-day triage isn't checked (F13).
 ECT-VM-02,config_check,CFG-09,Dependabot vulnerability alerts on,partial,"monthly configuration check results (records branch, data-platform/config-checks/)",The check's own label cites POL-10 st. 1; it tests statement 2 (GOV-199).
 ECT-VM-04,daily_check,ect-config-check,The configuration check ran (monthly),full,"monthly configuration check results (records branch, data-platform/config-checks/)",
+ECT-DP-01,classification_rule,CLS-01,Column not classified,full,marts.fct_classification_findings; daily run record (records branch),
+ECT-DP-01,classification_rule,CLS-08,Invalid classification value,full,marts.fct_classification_findings; daily run record (records branch),
+ECT-DP-02,classification_rule,CLS-04,Table label inconsistent with columns,full,marts.fct_classification_findings; daily run record (records branch),
+ECT-DP-02,classification_rule,CLS-07,Register steward differs from table label,full,marts.fct_classification_findings; daily run record (records branch),
+ECT-DP-02,config_check,CFG-05,"Dataset labels, no default expiry, US",partial,"monthly configuration check results (records branch, data-platform/config-checks/)",Dataset-level labels only.
+ECT-DP-03,classification_rule,CLS-03,Classification not approved,full,marts.fct_classification_findings; daily run record (records branch),
+ECT-DP-03,classification_rule,CLS-02,Register entry for missing column,full,marts.fct_classification_findings; daily run record (records branch),
+ECT-DP-04,classification_rule,CLS-01,Column not classified,partial,marts.fct_classification_findings; daily run record (records branch),Finds unclassified columns; the 5 and 10 business-day clocks aren't measured (findings carry no first-found date).
+ECT-DP-04,classification_rule,CLS-03,Classification not approved,partial,marts.fct_classification_findings; daily run record (records branch),As above.
+ECT-DP-06,classification_rule,CLS-05,Classification changes between raw and staging,full,marts.fct_classification_findings; daily run record (records branch),
+ECT-DP-07,recurring_task,GOV-189,Annual compliance cycle,full,Jira GOV-189 tasks,GOV-189 lists the classification review.
+ECT-DP-09,classification_rule,CLS-06,Above the marts cap,full,marts.fct_classification_findings; daily run record (records branch),
+ECT-DP-09,dbt_test,assert_marts_classification_cap,Marts classification cap (blocks the run),full,dbt build result in the daily run record,
+ECT-DP-11,recurring_task,GOV-183,"Quarterly card-data checks: retention and discovery scan (POL-04, POL-13)",partial,Jira GOV-183 tasks,The discovery scan looks for card numbers; other Secret values aren't scanned.
+ECT-DP-12,daily_check,dbt build,Classification checks CLS-01 to CLS-08 in the daily run,partial,daily run record (records branch),"Proves the checks ran; the 10-day fix time isn't measured. CLS rules are missing from dq_rules.csv (F35, GOV-147)."
+ECT-DP-13,meeting_minutes,Data Governance Council,Council meeting minutes,full,Confluence council minutes,
+ECT-CD-01,recurring_task,GOV-183,"Quarterly card-data checks: retention and discovery scan (POL-04, POL-13)",full,Jira GOV-183 tasks,The scan has never run yet (GOV-74).
+ECT-CD-01,unit_test,test_no_full_card_ssn_or_bank_numbers_leave_the_generator,"Generator never outputs full card, SSN or bank numbers",partial,pull request test results,Proves the generator's design; the scan proves the stored data.
+ECT-CD-05,recurring_task,GOV-189,Annual compliance cycle,partial,Jira GOV-189 tasks,At the DOC-01 scope confirmation. Expiry and cardholder name still stored (GOV-148).
+ECT-CD-06,recurring_task,GOV-189,Annual compliance cycle,partial,Jira GOV-189 tasks,At the DOC-01 scope confirmation; providers' attestations come with POL-12 (batch 3).
+ECT-CD-08,recurring_task,GOV-189,Annual compliance cycle,full,Jira GOV-189 tasks,PCI scope confirmation (DOC-01).
+ECT-CD-09,recurring_task,GOV-183,"Quarterly card-data checks: retention and discovery scan (POL-04, POL-13)",full,Jira GOV-183 tasks,Not yet run (GOV-74).
+ECT-CD-10,pci_rule,PCI-01,In-service terminals inspected within 6 months,partial,marts.fct_dq_findings; daily run record (records branch),Drivers' per-shift checks aren't recorded.
+ECT-CD-11,pci_rule,PCI-02,Every card-entry page script approved,full,marts.fct_dq_findings; daily run record (records branch),
+ECT-CD-11,pci_rule,PCI-03,Card-entry page checked for changes at least weekly,full,marts.fct_dq_findings; daily run record (records branch),
+ECT-CR-02,recurring_task,GOV-202,"Quarterly vulnerability and encryption review (POL-10, POL-11)",partial,Jira GOV-202 tasks,Part 4 confirms the inventory is current; no inventory exists yet.
+ECT-CR-05,recurring_task,GOV-202,"Quarterly vulnerability and encryption review (POL-10, POL-11)",partial,Jira GOV-202 tasks,Part 4: no full Secret values.
+ECT-CR-05,recurring_task,GOV-183,"Quarterly card-data checks: retention and discovery scan (POL-04, POL-13)",partial,Jira GOV-183 tasks,Card numbers only.
+ECT-CR-05,unit_test,test_no_full_card_ssn_or_bank_numbers_leave_the_generator,"Generator never outputs full card, SSN or bank numbers",partial,pull request test results,Design only; doesn't cover hashes.
+ECT-CR-06,recurring_task,GOV-202,"Quarterly vulnerability and encryption review (POL-10, POL-11)",full,Jira GOV-202 tasks,Part 4: no customer-managed keys.
+ECT-CR-07,recurring_task,GOV-202,"Quarterly vulnerability and encryption review (POL-10, POL-11)",full,Jira GOV-202 tasks,Part 4: credentials listed and within rotation date.
+ECT-CR-08,recurring_task,GOV-202,"Quarterly vulnerability and encryption review (POL-10, POL-11)",full,Jira GOV-202 tasks,Part 4.
+ECT-DP-14,recurring_task,GOV-189,Annual compliance cycle,full,Jira GOV-189 tasks,Owners confirm retention as part of POL-13's review.
+ECT-DP-16,config_check,CFG-05,"Dataset labels, no default expiry, US",partial,"monthly configuration check results (records branch, data-platform/config-checks/)","Checks the labels exist, not that the retention value matches the schedule."
+ECT-DP-20,unit_test,test_disposed_records_are_never_written_again,Disposed records are never generated again,partial,pull request test results,"Proves the rebuild filter's design, not that it ran on every rebuild."
+ECT-LM-09,recurring_task,GOV-200,Monthly GitHub and Atlassian log review (POL-09 st. 17),full,Jira GOV-200 tasks,
+ECT-LM-11,recurring_task,GOV-201,Quarterly check that every daily security review happened (POL-09 st. 22),full,Jira GOV-201 tasks,
+ECT-VM-01,recurring_task,GOV-202,"Quarterly vulnerability and encryption review (POL-10, POL-11)",full,Jira GOV-202 tasks,Part 1.
+ECT-VM-07,recurring_task,GOV-202,"Quarterly vulnerability and encryption review (POL-10, POL-11)",full,Jira GOV-202 tasks,Part 2.
+ECT-VM-08,recurring_task,GOV-202,"Quarterly vulnerability and encryption review (POL-10, POL-11)",full,Jira GOV-202 tasks,Part 2.
+ECT-VM-11,recurring_task,GOV-202,"Quarterly vulnerability and encryption review (POL-10, POL-11)",full,Jira GOV-202 tasks,Part 3.
+ECT-VM-05,recurring_task,GOV-189,Annual compliance cycle,full,Jira GOV-189 tasks,At the DOC-01 scope confirmation.

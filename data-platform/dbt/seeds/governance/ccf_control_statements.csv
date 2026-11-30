@@ -73,3 +73,77 @@ POL-10,1.0,15,Exception requested before a deadline is missed,control,ECT-VM-09,
 POL-10,1.0,16,No end-of-life software,control,ECT-VM-10,,,458990
 POL-10,1.0,17,Quarterly vulnerability report to the CISO,control,ECT-VM-11,,,458990
 POL-10,1.0,18,Vulnerability records kept 12 months,control,ECT-GV-01,,,458990
+POL-03,2.0,1,One valid tier per column,control,ECT-DP-01,,,426094
+POL-03,2.0,2,Table takes its highest column tier,control,ECT-DP-02,,,426094
+POL-03,2.0,3,Owner approves every classification,control,ECT-DP-03,,,426094
+POL-03,2.0,4,Unclassified columns resolved within 10 days,control,ECT-DP-04,,,426094
+POL-03,2.0,5,Unclassified data handled as Confidential,control,ECT-DP-05,,,426094
+POL-03,2.0,6,Copied columns keep their source tier,control,ECT-DP-06,,,426094
+POL-03,2.0,7,Every classification recorded in the register,control,ECT-DP-03,,,426094
+POL-03,2.0,8,Required labels on every table,control,ECT-DP-02,,,426094
+POL-03,2.0,9,Classifications reviewed every 12 months,control,ECT-DP-07,,,426094
+POL-03,2.0,10,Data handled by its tier,control,ECT-DP-08,,,426094
+POL-03,2.0,11,Marts capped at Sensitive,control,ECT-DP-09,,,426094
+POL-03,2.0,12,Cardholder data also follows POL-04,pointer,ECT-CD-01,POL-04,Cardholder data rules are POL-04's; linked to its control.,426094
+POL-03,2.0,13,No classified data in public places,control,ECT-DP-10,,,426094
+POL-03,2.0,14,Secret data found is removed within 5 days,control,ECT-DP-11,,,426094
+POL-03,2.0,15,"Classification checks run daily, findings fixed in 10 days",control,ECT-DP-12,,,426094
+POL-03,2.0,16,Accuracy reported to the council,control,ECT-DP-13,,,426094
+POL-04,2.0,1,Card data only in approved places,control,ECT-CD-01,,,557113
+POL-04,2.0,2,New card-data locations approved first,control,ECT-CD-02,,,557113
+POL-04,2.0,3,No CVV or PIN data ever stored,control,ECT-CD-03,,,557113
+POL-04,2.0,4,No card data on laptops or shared drives,control,ECT-CD-04,,,557113
+POL-04,2.0,5,Stored card numbers unreadable,control,ECT-CD-01,,,557113
+POL-04,2.0,6,Platform encryption alone doesn't count,background,,,Clarifies statement 5; sets no separate requirement.,557113
+POL-04,2.0,7,Only needed card fields kept,control,ECT-CD-05,,,557113
+POL-04,2.0,8,Card numbers masked to last 4,control,ECT-CD-01,,,557113
+POL-04,2.0,9,Card numbers go only to the providers,control,ECT-CD-06,,,557113
+POL-04,2.0,10,"Card numbers never sent by email, chat or tickets",control,ECT-CD-07,,,557113
+POL-04,2.0,11,No card numbers in logs,control,ECT-LM-03,,,557113
+POL-04,2.0,12,Card data kept only as long as POL-13 allows,background,,,Reserve rule: applies only while an approved location holds card data; none does today (DOC-01 v2.0).,557113
+POL-04,2.0,13,Quarterly retention check of card-data locations,background,,,Reserve rule: applies only while an approved location holds card data; none does today (DOC-01 v2.0).,557113
+POL-04,2.0,14,Retention labels match POL-13,pointer,ECT-DP-16,POL-13,Retention labels are set by POL-13; linked to its control.,557113
+POL-04,2.0,15,Card-data access limited to named roles,background,,,Reserve rule: applies only while an approved location holds card data; none does today (DOC-01 v2.0).,557113
+POL-04,2.0,16,Card-data access reviewed every 6 months,background,,,Reserve rule: applies only while an approved location holds card data; none does today (DOC-01 v2.0).,557113
+POL-04,2.0,17,PCI scope confirmed yearly,control,ECT-CD-08,,,557113
+POL-04,2.0,18,Quarterly scan of ECT systems for card numbers,control,ECT-CD-09,,,557113
+POL-04,2.0,19,Suspected exposure reported at once,pointer,,POL-08,Incident handling is POL-08's requirement; linked when batch 3 maps POL-08.,557113
+POL-04,2.0,20,Drivers and payment-page staff trained,pointer,,POL-14,Training is POL-14's requirement; linked when batch 3 maps POL-14.,557113
+POL-04,2.0,21,Providers' PCI attestations yearly,pointer,,POL-12,Provider attestations are POL-12's requirement; linked when batch 3 maps POL-12.,557113
+POL-04,2.0,22,Terminals listed and inspected,control,ECT-CD-10,,,557113
+POL-04,2.0,23,Payment-page scripts approved and watched,control,ECT-CD-11,,,557113
+POL-11,1.0,1,Only approved encryption strengths,control,ECT-CR-01,,,557358
+POL-11,1.0,2,No home-made cryptography,control,ECT-CR-01,,,557358
+POL-11,1.0,3,Cryptography inventory kept and reviewed yearly,control,ECT-CR-02,,,557358
+POL-11,1.0,4,Data encrypted in transit,control,ECT-CR-03,,,557358
+POL-11,1.0,5,Certificate checks never turned off,control,ECT-CR-04,,,557358
+POL-11,1.0,6,"Trusted certificates, renewed in time",control,ECT-CR-03,,,557358
+POL-11,1.0,7,Data encrypted at rest,control,ECT-CR-03,,,557358
+POL-11,1.0,8,No full Secret values stored,control,ECT-CR-05,,,557358
+POL-11,1.0,9,No hashes of Secret values,control,ECT-CR-05,,,557358
+POL-11,1.0,10,Laptops encrypted and auto-locking,pointer,,POL-05,Laptop encryption is POL-05 statement 4; linked when batch 3 maps POL-05.,557358
+POL-11,1.0,11,Provider keys listed and confirmed,control,ECT-CR-03,,,557358
+POL-11,1.0,12,ECT holds no encryption keys,control,ECT-CR-06,,,557358
+POL-11,1.0,13,"No credentials in code, tickets or chat",control,ECT-VM-03,,,557358
+POL-11,1.0,14,Exposed credentials revoked within 24 hours,control,ECT-VM-03,,,557358
+POL-11,1.0,15,Services sign in without keys,control,ECT-AC-12,,,557358
+POL-11,1.0,16,"Pipeline credentials only as GitHub secrets, rotated yearly",control,ECT-CR-07,,,557358
+POL-11,1.0,17,Quarterly encryption check,control,ECT-CR-08,,,557358
+POL-13,1.0,1,Every data category has a retention period,control,ECT-DP-14,,,491690
+POL-13,1.0,2,Expired data disposed within 90 days,control,ECT-DP-15,,,491690
+POL-13,1.0,3,"Longer legal periods win, and are recorded",pointer,,POL-01,The legal obligations record is POL-01 statement 10; linked when batch 3 maps POL-01.,491690
+POL-13,1.0,4,Retention labels match the schedule,control,ECT-DP-16,,,491690
+POL-13,1.0,5,De-identified data kept only by approved method,background,,,Permission only: applies when de-identified data is kept past retention; none is today.,491690
+POL-13,1.0,6,No card data stored,control,ECT-CD-01,,,491690
+POL-13,1.0,7,Card token and last 4 kept 3 years,control,ECT-DP-15,,,491690
+POL-13,1.0,8,Quarterly card-data retention check,background,,,Reserve rule: applies only while an approved location holds card data; none does today (DOC-01 v2.0).,491690
+POL-13,1.0,9,Only the General Counsel places legal holds,control,ECT-DP-17,,,491690
+POL-13,1.0,10,Held data is never disposed of,control,ECT-DP-17,,,491690
+POL-13,1.0,11,Deletion requests answered within 45 days,control,ECT-DP-18,,,491690
+POL-13,1.0,12,Disposal method fits the location,control,ECT-DP-19,,,491690
+POL-13,1.0,13,No readable copy left behind,control,ECT-DP-19,,,491690
+POL-13,1.0,14,Every disposal logged,control,ECT-DP-19,,,491690
+POL-13,1.0,15,Disposal running before data first expires,control,ECT-DP-15,,,491690
+POL-13,1.0,16,Disposed records never reloaded,control,ECT-DP-20,,,491690
+POL-13,1.0,17,Owners confirm retention yearly,control,ECT-DP-14,,,491690
+POL-13,1.0,18,Stewards check labels yearly,control,ECT-DP-16,,,491690
