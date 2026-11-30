@@ -141,6 +141,63 @@ seeds:
     columns:
       - name: rule_prefix
         data_tests: [unique, not_null]
+  - name: ccf_controls
+    description: >
+      Common Control Framework (DOC-11, PRC-06): one row per ECT control, ID ECT-<domain>-## (never reused),
+      with a plain-language description, how it is tested, owner role, frequency, type, nature and key flag.
+      Short titles only; policy wording stays in Confluence. Built in batches (GOV-194; batch 1: POL-02, 07, 09, 10).
+    config:
+      labels: {domain: governance, layer: staging, data_owner: ciso, data_steward: data-governance-manager, classification: internal, source_system: governance, data_origin: synthetic, contains_pii: "false", pci_scope: "false", retention: indefinite}
+    columns:
+      - name: control_id
+        data_tests: [unique, not_null]
+      - name: type
+        data_tests:
+          - accepted_values: {arguments: {values: [preventive, detective, corrective]}}
+      - name: nature
+        data_tests:
+          - accepted_values: {arguments: {values: [automated, manual, hybrid]}}
+      - name: key_control
+        data_tests:
+          - accepted_values: {arguments: {values: ['yes', 'no']}}
+      - name: status
+        data_tests:
+          - accepted_values: {arguments: {values: [active, retired]}}
+  - name: ccf_control_statements
+    description: >
+      Links each numbered policy statement to the control(s) that meet it (many-to-many), with the policy
+      version, statement number, the portal's short statement title and the Confluence page. link_type is
+      control, background (scope or condition; reason given) or pointer (the requirement belongs to another
+      policy; control_id is that policy's control, blank until its batch is mapped). DOC-11 D5; GOV-194.
+    config:
+      column_types: {policy_version: string, statement: string, confluence_page_id: string}
+      labels: {domain: governance, layer: staging, data_owner: ciso, data_steward: data-governance-manager, classification: internal, source_system: governance, data_origin: synthetic, contains_pii: "false", pci_scope: "false", retention: indefinite}
+    columns:
+      - name: policy_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('policy_register'), field: doc_id}}
+      - name: link_type
+        data_tests:
+          - accepted_values: {arguments: {values: [control, background, pointer]}}
+      - name: control_id
+        data_tests:
+          - relationships: {arguments: {to: ref('ccf_controls'), field: control_id}}
+  - name: ccf_control_tests
+    description: >
+      How each control is tested: a data-quality rule, role-access test, configuration check, security-review
+      alert, daily check or recurring Jira task, with full or partial coverage and where the evidence lives.
+      A control with no row has no test yet: a recorded gap, never an invented test (PRC-06). GOV-194/GOV-195.
+    config:
+      labels: {domain: governance, layer: staging, data_owner: ciso, data_steward: data-governance-manager, classification: internal, source_system: governance, data_origin: synthetic, contains_pii: "false", pci_scope: "false", retention: indefinite}
+    columns:
+      - name: control_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('ccf_controls'), field: control_id}}
+      - name: coverage
+        data_tests:
+          - accepted_values: {arguments: {values: [full, partial]}}
   - name: training_courses
     description: >
       Security awareness training courses (POL-14 section 5.3, decision 3(c): Confluence courses with a
