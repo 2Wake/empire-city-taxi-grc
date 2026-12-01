@@ -18,7 +18,7 @@ Running log of all work, decisions and open items. It's the source for progress 
 - [ ] **Access control:** simulated access live (ACC-01–07). The 79 unclassified new columns stay as an audit finding (don't fix). Real role accounts and the daily access check built (2026-11-24); access logs come with Phase 2.
 - [x] **Atlassian (Jira + Confluence):** site, MCP and docs/tickets split all done (2026-11-24).
 - [x] **Policy set (SOC 2 + ISO 27001 + PCI DSS) + policy register:** GOV-1 Done (2026-11-28).
-- [ ] **Common Control Framework (GOV-191), one plan with the portal:** GOV-192 done. GOV-194 batch 1 merged (PR #38); batch 2 (POL-03, 04, 11, 13) in PR, 91 controls in total. Recurring tasks GOV-200 to GOV-205 created. Next: batch 3 (POL-01, 05, 06, 08, 12, 14, 15) → GOV-195 → GOV-196 → GOV-197 policy pages (statements only; POL-03 page switches to the catalog there) and GOV-198 Home scorecard → GOV-193 framework catalogs and coverage. Target end of December 2026, then readiness assessment about March 2027.
+- [ ] **Common Control Framework (GOV-191), one plan with the portal:** GOV-192 done. GOV-194 done in 3 batches: PR #38 merged, PR #39 (batch 2) and the batch 3 PR open; all 15 policies mapped (283 statements, 145 controls, 52 with no test yet). Recurring tasks GOV-200 to GOV-205 created. Next: GOV-195 → GOV-196 → GOV-197 policy pages (statements only; POL-03 page switches to the catalog there) and GOV-198 Home scorecard → GOV-193 framework catalogs and coverage. Target end of December 2026, then readiness assessment about March 2027.
 - [ ] **DQ rule ownership:** add `proposed_by` (steward), `approved_by` (owner) and `approval_status` to `dq_rules.csv`. The 23 current rules are hub-drafted proposals awaiting steward and owner sign-off.
 - [ ] **Council roles and responsibilities (federated model):** flesh out each council member's duties, decision rights and time commitment; hub vs. domain (spoke) responsibilities; steward duties including DQ rule authoring.
 - [x] ~~Collate~~: dropped 2026-11-25 (company email and wait list; connecting needs a key). Replaced by Knowledge Catalog.
@@ -32,6 +32,28 @@ Running log of all work, decisions and open items. It's the source for progress 
 - [ ] **Clean up merged branches** on GitHub (`five-tier-classification`, `governance-council`). The user asked to keep them for now.
 
 ---
+
+## 2026-11-30 (night) — GOV-194 batch 3: POL-01, 05, 06, 08, 12, 14, 15 sorted; catalog complete
+
+**Done** (owner's blanket approval for batch 3, same rules as batches 1 and 2)
+- 54 new controls: GV-02 to GV-07 (governance), HR-01 to HR-11 (people), RM-01 to RM-07 (risk), IR-01 to IR-10 (incidents), VN-01 to VN-10 (vendors), BC-01 to BC-10 (continuity). Catalog total: **145 controls, 289 links, 283 statements across all 15 policies, 122 test rows.**
+- Every open pointer from batches 1 and 2 now names its control (POL-09 14, 20, 21; POL-04 19, 20, 21; POL-11 10; POL-13 3). None left blank.
+- ECT-VM-06 widened to "Manage work devices securely" (screen lock, approved software, settings locked, encryption), now meeting POL-05 4 to 6, POL-10 9 and POL-11 10.
+- Training (rule HR-04) added as a **partial** test on the behavioral controls: HR-01 to HR-03, IR-01, DP-05, DP-08, DP-10, CD-04, CD-07. Acknowledgment records are partial on HR-01 to HR-03 and GV-06.
+- GOV-189 description: added the legal obligations review (POL-01 st. 10), the annual risk assessment (POL-06 st. 10), the targeted risk analysis review (POL-06 st. 12) and the responsibility-matrix review (POL-12 st. 18).
+- Two new test types: `dbt_model` (a governance mart is the evidence) and `jira_records` (triage tickets and SI incident reports).
+
+**Decisions and rationale**
+- One monitoring-notice control (GV-06) meets POL-01 11, POL-05 25, POL-09 21 and POL-14 7. It is the same activity with the same evidence, so per the merge rule it is one control.
+- POL-06 statement 2 (moderate appetite) is background: it states appetite and sets no separate requirement; statement 3 tests it yearly.
+- Vendor statements reuse POL-12 controls: POL-08 st. 2 points to VN-05 (contract terms), and POL-01 st. 9 to VN-02 and VN-08.
+- POL-14 movers and leavers point to POL-02's AC-05 and AC-06 rather than new controls.
+- HR-04 (screening) is only partially tested by rule HR-02, which covers `raw`/`staging` access, not every sensitive-access role.
+
+**Gaps (left open for the audit)**
+- 52 controls have no test. Most are the new IR, VN and BC controls: the incident plan, vendor inventory checks, BIA and restore tests don't exist yet (GOV-62, R-004, R-006). CCF-02 will list them in GOV-196.
+
+**Next:** owner merges PR #39 and then the batch 3 PR; close GOV-194; start GOV-195.
 
 ## 2026-11-30 (late evening) — GOV-194 batch 2: POL-03, 04, 11, 13 sorted; recurring tasks created
 

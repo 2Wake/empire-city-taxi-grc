@@ -45,15 +45,16 @@ POL-09,1.1,10,Logging changes raise an alert,control,ECT-LM-05,,,557400
 POL-09,1.1,11,Clocks synchronized,control,ECT-LM-06,,,557400
 POL-09,1.1,12,Audit logs kept 12 months,control,ECT-LM-07,,,557400
 POL-09,1.1,13,Other logs kept 90 days,control,ECT-LM-07,,,557400
-POL-09,1.1,14,Logs kept longer for incidents or legal holds,pointer,,POL-08; POL-13,Retention for incidents and legal holds is set by POL-08 and POL-13; linked when batch 3 maps them.,557400
+POL-09,1.1,14,Logs kept longer for incidents or legal holds,pointer,ECT-GV-07,POL-08; POL-13,Retention for incidents is POL-08's and legal holds are POL-13's; linked to their controls.,557400
+POL-09,1.1,14,Logs kept longer for incidents or legal holds,pointer,ECT-DP-17,POL-08; POL-13,Retention for incidents is POL-08's and legal holds are POL-13's; linked to their controls.,557400
 POL-09,1.1,15,Security events reviewed daily,control,ECT-LM-08,,,557400
 POL-09,1.1,16,Alert changes approved by the CISO,pointer,ECT-CM-12,POL-07,Recorded as a change under POL-07; tested by the quarterly change sample.,557400
 POL-09,1.1,17,Monthly GitHub and Atlassian log review,control,ECT-LM-09,,,557400
 POL-09,1.1,18,Missed daily run detected by noon,control,ECT-LM-10,,,557400
 POL-09,1.1,19,Every review leaves a record,control,ECT-LM-08,,,557400
 POL-09,1.1,19,Every review leaves a record,control,ECT-LM-09,,,557400
-POL-09,1.1,20,Confirmed incidents handled under POL-08,pointer,,POL-08,Incident handling is POL-08's requirement; linked when batch 3 maps POL-08.,557400
-POL-09,1.1,21,"Monitoring only for security, with notice",pointer,,POL-01; POL-05,The monitoring notice is required by POL-01 statement 11 and POL-05; linked when batch 3 maps them.,557400
+POL-09,1.1,20,Confirmed incidents handled under POL-08,pointer,ECT-IR-04,POL-08,Incident handling is POL-08's requirement; linked to its control.,557400
+POL-09,1.1,21,"Monitoring only for security, with notice",pointer,ECT-GV-06,POL-01; POL-05,The monitoring notice is required by POL-01 statement 11 and POL-05; linked to its control.,557400
 POL-09,1.1,22,Quarterly check that every daily review happened,control,ECT-LM-11,,,557400
 POL-10,1.0,1,Asset inventory kept and reviewed quarterly,control,ECT-VM-01,,,458990
 POL-10,1.0,2,"Dependency alerts on, triaged, actions pinned",control,ECT-VM-02,,,458990
@@ -107,9 +108,9 @@ POL-04,2.0,15,Card-data access limited to named roles,background,,,Reserve rule:
 POL-04,2.0,16,Card-data access reviewed every 6 months,background,,,Reserve rule: applies only while an approved location holds card data; none does today (DOC-01 v2.0).,557113
 POL-04,2.0,17,PCI scope confirmed yearly,control,ECT-CD-08,,,557113
 POL-04,2.0,18,Quarterly scan of ECT systems for card numbers,control,ECT-CD-09,,,557113
-POL-04,2.0,19,Suspected exposure reported at once,pointer,,POL-08,Incident handling is POL-08's requirement; linked when batch 3 maps POL-08.,557113
-POL-04,2.0,20,Drivers and payment-page staff trained,pointer,,POL-14,Training is POL-14's requirement; linked when batch 3 maps POL-14.,557113
-POL-04,2.0,21,Providers' PCI attestations yearly,pointer,,POL-12,Provider attestations are POL-12's requirement; linked when batch 3 maps POL-12.,557113
+POL-04,2.0,19,Suspected exposure reported at once,pointer,ECT-IR-01,POL-08,Incident reporting is POL-08's requirement; linked to its control.,557113
+POL-04,2.0,20,Drivers and payment-page staff trained,pointer,ECT-HR-08,POL-14,Role training is POL-14's requirement; linked to its control.,557113
+POL-04,2.0,21,Providers' PCI attestations yearly,pointer,ECT-VN-06,POL-12,Provider attestations are POL-12's requirement; linked to its control.,557113
 POL-04,2.0,22,Terminals listed and inspected,control,ECT-CD-10,,,557113
 POL-04,2.0,23,Payment-page scripts approved and watched,control,ECT-CD-11,,,557113
 POL-11,1.0,1,Only approved encryption strengths,control,ECT-CR-01,,,557358
@@ -121,7 +122,7 @@ POL-11,1.0,6,"Trusted certificates, renewed in time",control,ECT-CR-03,,,557358
 POL-11,1.0,7,Data encrypted at rest,control,ECT-CR-03,,,557358
 POL-11,1.0,8,No full Secret values stored,control,ECT-CR-05,,,557358
 POL-11,1.0,9,No hashes of Secret values,control,ECT-CR-05,,,557358
-POL-11,1.0,10,Laptops encrypted and auto-locking,pointer,,POL-05,Laptop encryption is POL-05 statement 4; linked when batch 3 maps POL-05.,557358
+POL-11,1.0,10,Laptops encrypted and auto-locking,pointer,ECT-VM-06,POL-05,Laptop encryption is part of managed devices (POL-05 statement 4; POL-10 statement 9); linked to that control.,557358
 POL-11,1.0,11,Provider keys listed and confirmed,control,ECT-CR-03,,,557358
 POL-11,1.0,12,ECT holds no encryption keys,control,ECT-CR-06,,,557358
 POL-11,1.0,13,"No credentials in code, tickets or chat",control,ECT-VM-03,,,557358
@@ -131,7 +132,7 @@ POL-11,1.0,16,"Pipeline credentials only as GitHub secrets, rotated yearly",cont
 POL-11,1.0,17,Quarterly encryption check,control,ECT-CR-08,,,557358
 POL-13,1.0,1,Every data category has a retention period,control,ECT-DP-14,,,491690
 POL-13,1.0,2,Expired data disposed within 90 days,control,ECT-DP-15,,,491690
-POL-13,1.0,3,"Longer legal periods win, and are recorded",pointer,,POL-01,The legal obligations record is POL-01 statement 10; linked when batch 3 maps POL-01.,491690
+POL-13,1.0,3,"Longer legal periods win, and are recorded",pointer,ECT-GV-04,POL-01,The legal obligations record is POL-01 statement 10; linked to its control.,491690
 POL-13,1.0,4,Retention labels match the schedule,control,ECT-DP-16,,,491690
 POL-13,1.0,5,De-identified data kept only by approved method,background,,,Permission only: applies when de-identified data is kept past retention; none is today.,491690
 POL-13,1.0,6,No card data stored,control,ECT-CD-01,,,491690
@@ -147,3 +148,143 @@ POL-13,1.0,15,Disposal running before data first expires,control,ECT-DP-15,,,491
 POL-13,1.0,16,Disposed records never reloaded,control,ECT-DP-20,,,491690
 POL-13,1.0,17,Owners confirm retention yearly,control,ECT-DP-14,,,491690
 POL-13,1.0,18,Stewards check labels yearly,control,ECT-DP-16,,,491690
+POL-01,1.2,1,Security program led by the CISO,control,ECT-GV-05,,,491531
+POL-01,1.2,2,Every policy reviewed at least yearly,control,ECT-GV-02,,,491531
+POL-01,1.2,3,Data classified under POL-03,pointer,ECT-DP-01,POL-03,Classification is POL-03's requirement; linked to its control.,491531
+POL-01,1.2,4,Least-privilege access under POL-02,pointer,ECT-AC-01,POL-02,Access is POL-02's requirement; linked to its control.,491531
+POL-01,1.2,5,Risks assessed yearly under POL-06,pointer,ECT-RM-05,POL-06,Risk assessment is POL-06's requirement; linked to its control.,491531
+POL-01,1.2,6,Staff acknowledge policies and take training,control,ECT-GV-03,,,491531
+POL-01,1.2,6,Staff acknowledge policies and take training,control,ECT-HR-07,,,491531
+POL-01,1.2,7,Incidents reported through the reporting page,pointer,ECT-IR-01,POL-08,Incident reporting is POL-08's requirement; linked to its control.,491531
+POL-01,1.2,8,Changes follow POL-07,pointer,ECT-CM-01,POL-07,Change management is POL-07's requirement; linked to its control.,491531
+POL-01,1.2,9,Vendors assessed before access and yearly,pointer,ECT-VN-02,POL-12,Vendor checks are POL-12's requirement; linked to its controls.,491531
+POL-01,1.2,9,Vendors assessed before access and yearly,pointer,ECT-VN-08,POL-12,Vendor checks are POL-12's requirement; linked to its controls.,491531
+POL-01,1.2,10,Legal obligations recorded and reviewed yearly,control,ECT-GV-04,,,491531
+POL-01,1.2,11,Monitoring notice given at hire,control,ECT-GV-06,,,491531
+POL-01,1.2,12,Compliance checked yearly; findings tracked,control,ECT-GV-05,,,491531
+POL-01,1.2,13,CISO reports to the CEO quarterly,control,ECT-RM-04,,,491531
+POL-05,1.1,1,ECT devices for ECT work,control,ECT-HR-01,,,426073
+POL-05,1.1,2,Never share accounts or passwords,control,ECT-AC-09,,,426073
+POL-05,1.1,3,Strong passwords and MFA,control,ECT-AC-10,,,426073
+POL-05,1.1,4,Screens lock after 5 minutes,control,ECT-VM-06,,,426073
+POL-05,1.1,5,Only approved software installed,control,ECT-VM-06,,,426073
+POL-05,1.1,6,Security settings never turned off,control,ECT-VM-06,,,426073
+POL-05,1.1,7,"Personal phones locked, updated, with MFA",control,ECT-HR-02,,,426073
+POL-05,1.1,8,No Secret or Confidential data on personal devices,control,ECT-HR-02,,,426073
+POL-05,1.1,9,"Never card numbers in email, chat or tickets",control,ECT-CD-07,,,426073
+POL-05,1.1,10,Secret or Confidential data sent out only with approval,control,ECT-DP-08,,,426073
+POL-05,1.1,11,Watch for phishing,control,ECT-HR-07,,,426073
+POL-05,1.1,12,Only Public data in AI tools,control,ECT-HR-03,,,426073
+POL-05,1.1,13,Only approved AI tools,control,ECT-HR-03,,,426073
+POL-05,1.1,14,Check AI output before relying on it,control,ECT-HR-03,,,426073
+POL-05,1.1,15,No illegal or offensive material,control,ECT-HR-01,,,426073
+POL-05,1.1,16,Handle data by its classification,control,ECT-DP-08,,,426073
+POL-05,1.1,16,Handle data by its classification,control,ECT-DP-05,,,426073
+POL-05,1.1,17,Use only the data your job needs,control,ECT-HR-01,,,426073
+POL-05,1.1,18,No ECT data on USB drives or personal cloud,control,ECT-HR-02,,,426073
+POL-05,1.1,19,Local copies deleted when done,control,ECT-HR-02,,,426073
+POL-05,1.1,20,Safe connections on public Wi-Fi,control,ECT-HR-02,,,426073
+POL-05,1.1,21,Screens and calls private in public,control,ECT-HR-02,,,426073
+POL-05,1.1,22,No ECT data on social media,control,ECT-HR-01,,,426073
+POL-05,1.1,23,Speak for ECT only when authorized,control,ECT-HR-01,,,426073
+POL-05,1.1,24,Incidents and lost devices reported within 1 hour,pointer,ECT-IR-01,POL-08,Incident reporting is POL-08's requirement; linked to its control.,426073
+POL-05,1.1,25,Monitoring notice given and acknowledged at hire,control,ECT-GV-06,,,426073
+POL-05,1.1,26,Drivers use the driver app properly,control,ECT-HR-01,,,426073
+POL-05,1.1,27,Staff acknowledge this policy on time,control,ECT-GV-03,,,426073
+POL-05,1.1,28,Acknowledgments recorded; overdue ones chased,control,ECT-GV-03,,,426073
+POL-06,1.0,1,Low appetite for card and personal data risk,control,ECT-RM-03,,,557136
+POL-06,1.0,2,Moderate appetite for operational risk,background,,,States the appetite; sets no separate requirement (statement 3 confirms it yearly).,557136
+POL-06,1.0,3,Risk appetite confirmed yearly,control,ECT-RM-01,,,557136
+POL-06,1.0,4,Every risk scored the same way,control,ECT-RM-02,,,557136
+POL-06,1.0,5,Council accepts Secret and cross-domain risks,control,ECT-RM-03,,,557136
+POL-06,1.0,6,A treatment chosen for every risk,control,ECT-RM-02,,,557136
+POL-06,1.0,7,Acceptances recorded with an expiry,control,ECT-RM-03,,,557136
+POL-06,1.0,8,Every risk in the register,control,ECT-RM-02,,,557136
+POL-06,1.0,9,Register reviewed quarterly,control,ECT-RM-04,,,557136
+POL-06,1.0,10,Full risk assessment yearly,control,ECT-RM-05,,,557136
+POL-06,1.0,11,Risk assessed after major changes,control,ECT-RM-06,,,557136
+POL-06,1.0,12,Targeted risk analyses for PCI frequencies,control,ECT-RM-07,,,557136
+POL-08,1.2,1,Incidents reported within 1 hour,control,ECT-IR-01,,,458805
+POL-08,1.2,2,Vendors report incidents within 72 hours,pointer,ECT-VN-05,POL-12,Vendor contract terms are POL-12's requirement; linked to its control.,458805
+POL-08,1.2,3,Every event triaged; incident record opened,control,ECT-IR-02,,,458805
+POL-08,1.2,4,Severity set at triage,control,ECT-IR-02,,,458805
+POL-08,1.2,5,Incident response plan kept and reviewed,control,ECT-IR-03,,,458805
+POL-08,1.2,6,Incidents analyzed using the logs,control,ECT-IR-04,,,458805
+POL-08,1.2,7,Harm contained quickly,control,ECT-IR-04,,,458805
+POL-08,1.2,8,Cause removed and systems restored,control,ECT-IR-04,,,458805
+POL-08,1.2,9,Serious incidents reviewed afterwards,control,ECT-IR-05,,,458805
+POL-08,1.2,10,Evidence preserved within 24 hours,control,ECT-IR-06,,,458805
+POL-08,1.2,11,No Secret data in incident tickets,pointer,ECT-DP-10,POL-03,Keeping classified data out of tickets is POL-03's requirement; linked to its control.,458805
+POL-08,1.2,12,Notification decided within 72 hours,control,ECT-IR-07,,,458805
+POL-08,1.2,13,Card compromise reported to processor and bank,control,ECT-IR-08,,,458805
+POL-08,1.2,14,Affected New Yorkers notified on time,control,ECT-IR-08,,,458805
+POL-08,1.2,15,Regulators and partners notified when required,control,ECT-IR-08,,,458805
+POL-08,1.2,16,Every notification decision recorded,control,ECT-IR-07,,,458805
+POL-08,1.2,17,Incident plan tested yearly,control,ECT-IR-09,,,458805
+POL-08,1.2,18,Incident team trained,control,ECT-IR-10,,,458805
+POL-08,1.2,19,Incident records kept 3 years,control,ECT-GV-07,,,458805
+POL-12,1.0,1,Vendor inventory kept,control,ECT-VN-01,,,426423
+POL-12,1.0,2,Every vendor given a tier,control,ECT-VN-01,,,426423
+POL-12,1.0,3,Inventory current and checked against billing,control,ECT-VN-01,,,426423
+POL-12,1.0,4,Every vendor has an owner,control,ECT-VN-01,,,426423
+POL-12,1.0,5,No data or access before vendor checks,control,ECT-VN-02,,,426423
+POL-12,1.0,6,Checks match the vendor's tier,control,ECT-VN-02,,,426423
+POL-12,1.0,7,Self-serve vendors checked by published reports,control,ECT-VN-02,,,426423
+POL-12,1.0,8,Vendor gaps scored as risks,control,ECT-VN-02,,,426423
+POL-12,1.0,9,Finance pays only for checked vendors,control,ECT-VN-03,,,426423
+POL-12,1.0,10,Vendors' customer controls assigned,control,ECT-VN-04,,,426423
+POL-12,1.0,11,Security terms in vendor contracts,control,ECT-VN-05,,,426423
+POL-12,1.0,12,Standard terms reviewed by Counsel,control,ECT-VN-05,,,426423
+POL-12,1.0,13,Counsel reviews contracts before signing,control,ECT-VN-05,,,426423
+POL-12,1.0,14,PCI service providers marked,control,ECT-VN-06,,,426423
+POL-12,1.0,15,Providers acknowledge card-data responsibility,control,ECT-VN-06,,,426423
+POL-12,1.0,16,PCI providers checked before engagement,control,ECT-VN-02,,,426423
+POL-12,1.0,17,Providers' PCI attestations yearly,control,ECT-VN-06,,,426423
+POL-12,1.0,18,Responsibility matrix for each provider,control,ECT-VN-06,,,426423
+POL-12,1.0,19,Decision within 30 days if no attestation,control,ECT-VN-06,,,426423
+POL-12,1.0,20,AI vendors checked before data above Public,control,ECT-VN-07,,,426423
+POL-12,1.0,21,Card data never sent to AI tools,control,ECT-VN-07,,,426423
+POL-12,1.0,22,Vendors reviewed on schedule,control,ECT-VN-08,,,426423
+POL-12,1.0,23,Significant vendor changes reviewed in 30 days,control,ECT-VN-08,,,426423
+POL-12,1.0,24,Vendor incidents handled under POL-08,pointer,ECT-IR-01,POL-08,Incident reporting and handling are POL-08's; linked to its control.,426423
+POL-12,1.0,25,Vendor assurance reports kept restricted,control,ECT-VN-09,,,426423
+POL-12,1.0,26,Offboarded vendors' access removed in 5 days,control,ECT-VN-10,,,426423
+POL-12,1.0,27,Data return confirmed within 30 days,control,ECT-VN-10,,,426423
+POL-14,1.0,1,Identity and right to work confirmed,control,ECT-HR-04,,,426362
+POL-14,1.0,2,Background check before sensitive access,control,ECT-HR-04,,,426362
+POL-14,1.0,3,Fair Chance steps followed,control,ECT-HR-04,,,426362
+POL-14,1.0,4,Drivers cleared before driving,control,ECT-HR-05,,,426362
+POL-14,1.0,5,Screening results recorded,control,ECT-HR-04,,,426362
+POL-14,1.0,6,Confidentiality terms agreed before starting,control,ECT-HR-06,,,426362
+POL-14,1.0,7,Policies and monitoring notice acknowledged,control,ECT-GV-03,,,426362
+POL-14,1.0,7,Policies and monitoring notice acknowledged,control,ECT-GV-06,,,426362
+POL-14,1.0,8,Security training within 10 days and yearly,control,ECT-HR-07,,,426362
+POL-14,1.0,9,Role training before sensitive access,control,ECT-HR-08,,,426362
+POL-14,1.0,10,Training recorded; overdue escalated,control,ECT-HR-07,,,426362
+POL-14,1.0,11,Role changes entered on time,control,ECT-HR-09,,,426362
+POL-14,1.0,12,Movers lose old access within 5 days,pointer,ECT-AC-05,POL-02,Access removal is POL-02 statement 6; linked to its control.,426362
+POL-14,1.0,13,Moves into sensitive roles screened first,control,ECT-HR-04,,,426362
+POL-14,1.0,14,End dates entered on time,control,ECT-HR-09,,,426362
+POL-14,1.0,15,Leavers lose access within 24 hours,pointer,ECT-AC-06,POL-02,Access removal is POL-02 statement 7; linked to its control.,426362
+POL-14,1.0,16,Leavers return equipment,control,ECT-HR-10,,,426362
+POL-14,1.0,17,Leavers reminded of confidentiality,control,ECT-HR-06,,,426362
+POL-14,1.0,18,Breaches handled through a fair process,control,ECT-HR-11,,,426362
+POL-14,1.0,19,Honest self-reporting not punished,control,ECT-HR-11,,,426362
+POL-14,1.0,20,Access suspended during investigations,control,ECT-HR-11,,,426362
+POL-14,1.0,21,HR records kept as POL-13 sets,pointer,ECT-DP-14,POL-13,Retention periods are POL-13's requirement; linked to its control.,426362
+POL-15,1.0,1,Business impact analysis kept,control,ECT-BC-01,,,557298
+POL-15,1.0,2,Every critical service given a tier,control,ECT-BC-01,,,557298
+POL-15,1.0,3,Recovery targets approved,control,ECT-BC-02,,,557298
+POL-15,1.0,4,Target gaps recorded as risks,control,ECT-BC-02,,,557298
+POL-15,1.0,5,"Backups meet recovery points, with a copy elsewhere",control,ECT-BC-03,,,557298
+POL-15,1.0,6,Backups protected like the data,control,ECT-BC-04,,,557298
+POL-15,1.0,7,Data platform rebuilt by a written method,control,ECT-BC-05,,,557298
+POL-15,1.0,8,Restores tested yearly,control,ECT-BC-05,,,557298
+POL-15,1.0,9,BC/DR plan kept and reviewed,control,ECT-BC-06,,,557298
+POL-15,1.0,10,Manual dispatch ready within 30 minutes,control,ECT-BC-06,,,557298
+POL-15,1.0,11,Major outages escalated,control,ECT-BC-07,,,557298
+POL-15,1.0,12,Riders and drivers told within 30 minutes,control,ECT-BC-07,,,557298
+POL-15,1.0,13,BC/DR plan tested yearly,control,ECT-BC-08,,,557298
+POL-15,1.0,14,BC/DR roles trained,control,ECT-BC-09,,,557298
+POL-15,1.0,15,Recovery doesn't depend on one person,control,ECT-BC-10,,,557298
+POL-15,1.0,16,Continuity records kept 3 years,control,ECT-GV-07,,,557298

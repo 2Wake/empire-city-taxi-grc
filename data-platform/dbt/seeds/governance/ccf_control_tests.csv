@@ -86,3 +86,38 @@ ECT-VM-07,recurring_task,GOV-202,"Quarterly vulnerability and encryption review 
 ECT-VM-08,recurring_task,GOV-202,"Quarterly vulnerability and encryption review (POL-10, POL-11)",full,Jira GOV-202 tasks,Part 2.
 ECT-VM-11,recurring_task,GOV-202,"Quarterly vulnerability and encryption review (POL-10, POL-11)",full,Jira GOV-202 tasks,Part 3.
 ECT-VM-05,recurring_task,GOV-189,Annual compliance cycle,full,Jira GOV-189 tasks,At the DOC-01 scope confirmation.
+ECT-GV-02,dbt_model,fct_policy_review_status,Policy review status (overdue reviews),full,marts.fct_policy_review_status,
+ECT-GV-02,recurring_task,GOV-187,Monthly policy administration report,full,Jira GOV-187 tasks,
+ECT-GV-03,dbt_model,fct_policy_acknowledgments,Policy acknowledgments by person and version,full,marts.fct_policy_acknowledgments,
+ECT-GV-03,daily_check,ect-ack-summary,Daily acknowledgment summary comment,full,comment on blog 950312; daily run record,
+ECT-GV-04,recurring_task,GOV-189,Annual compliance cycle,full,Jira GOV-189 tasks,Legal obligations review added 2026-11-30.
+ECT-GV-05,recurring_task,GOV-189,Annual compliance cycle,full,Jira GOV-189 tasks,Compliance check.
+ECT-GV-05,dbt_model,fct_findings_tracker,Findings tracker,partial,marts.fct_findings_tracker,Tracks automated findings; audit findings live in Jira.
+ECT-GV-06,dbt_model,fct_policy_acknowledgments,Policy acknowledgments by person and version,partial,marts.fct_policy_acknowledgments,"The notice is acknowledged with POL-05; the notice itself doesn't exist yet (F31, GOV-143)."
+ECT-HR-01,dq_rule,HR-04,Security training no more than 30 days overdue,partial,marts.fct_dq_findings; daily run record (records branch),"Training shows people were told, not that they complied (owner decision 2026-11-30)."
+ECT-HR-01,dbt_model,fct_policy_acknowledgments,Policy acknowledgments by person and version,partial,marts.fct_policy_acknowledgments,"Acknowledgment shows people agreed, not that they complied."
+ECT-HR-02,dq_rule,HR-04,Security training no more than 30 days overdue,partial,marts.fct_dq_findings; daily run record (records branch),"Training shows people were told, not that they complied (owner decision 2026-11-30)."
+ECT-HR-02,dbt_model,fct_policy_acknowledgments,Policy acknowledgments by person and version,partial,marts.fct_policy_acknowledgments,"Acknowledgment shows people agreed, not that they complied."
+ECT-HR-03,dq_rule,HR-04,Security training no more than 30 days overdue,partial,marts.fct_dq_findings; daily run record (records branch),"Training shows people were told, not that they complied (owner decision 2026-11-30)."
+ECT-HR-03,dbt_model,fct_policy_acknowledgments,Policy acknowledgments by person and version,partial,marts.fct_policy_acknowledgments,"Acknowledgment shows people agreed, not that they complied."
+ECT-HR-04,dq_rule,HR-02,Staff with raw or staging access are screened and cleared,partial,marts.fct_dq_findings; daily run record (records branch),"Covers raw and staging access only, not every sensitive-access role."
+ECT-HR-05,dq_rule,HR-01,Active drivers have a cleared background check,full,marts.fct_dq_findings; daily run record (records branch),
+ECT-HR-06,dq_rule,HR-03,Confidentiality terms agreed on or before the start date,partial,marts.fct_dq_findings; daily run record (records branch),Leaver reminders aren't checked.
+ECT-HR-07,dq_rule,HR-04,Security training no more than 30 days overdue,full,marts.fct_dq_findings; daily run record (records branch),"No training exists yet (exception R-005, GOV-152)."
+ECT-HR-07,dbt_model,fct_training_completions,Training completions by person and course,full,marts.fct_training_completions,
+ECT-RM-01,recurring_task,GOV-189,Annual compliance cycle,full,Jira GOV-189 tasks,Risk appetite.
+ECT-RM-02,recurring_task,GOV-181,Quarterly risk register review and CISO report (POL-06),partial,Jira GOV-181 tasks,Reviews the register's content quarterly.
+ECT-RM-03,recurring_task,GOV-181,Quarterly risk register review and CISO report (POL-06),partial,Jira GOV-181 tasks,
+ECT-RM-03,recurring_task,GOV-187,Monthly policy administration report,partial,Jira GOV-187 tasks,Includes the exception log.
+ECT-RM-04,recurring_task,GOV-181,Quarterly risk register review and CISO report (POL-06),full,Jira GOV-181 tasks,
+ECT-RM-05,recurring_task,GOV-189,Annual compliance cycle,full,Jira GOV-189 tasks,Annual risk assessment added 2026-11-30.
+ECT-RM-07,recurring_task,GOV-189,Annual compliance cycle,full,Jira GOV-189 tasks,Targeted risk analysis review added 2026-11-30.
+ECT-IR-01,dq_rule,HR-04,Security training no more than 30 days overdue,partial,marts.fct_dq_findings; daily run record (records branch),"Training shows people were told, not that they complied (owner decision 2026-11-30)."
+ECT-IR-02,jira_records,GOV and SI,Security review triage tickets and incident reports,partial,Jira GOV triage subtasks; Jira SI project,Covers automated alerts and reported incidents; no check of the 1-hour clock.
+ECT-VN-06,recurring_task,GOV-189,Annual compliance cycle,partial,Jira GOV-189 tasks,Responsibility matrices reviewed at the PCI scope confirmation.
+ECT-BC-03,recurring_task,GOV-184,"Quarterly Jira and Confluence export, stored outside Atlassian (POL-15)",partial,Jira GOV-184 tasks,Covers Jira and Confluence only.
+ECT-DP-05,dq_rule,HR-04,Security training no more than 30 days overdue,partial,marts.fct_dq_findings; daily run record (records branch),"Training shows people were told, not that they complied (owner decision 2026-11-30)."
+ECT-DP-08,dq_rule,HR-04,Security training no more than 30 days overdue,partial,marts.fct_dq_findings; daily run record (records branch),"Training shows people were told, not that they complied (owner decision 2026-11-30)."
+ECT-DP-10,dq_rule,HR-04,Security training no more than 30 days overdue,partial,marts.fct_dq_findings; daily run record (records branch),"Training shows people were told, not that they complied (owner decision 2026-11-30)."
+ECT-CD-04,dq_rule,HR-04,Security training no more than 30 days overdue,partial,marts.fct_dq_findings; daily run record (records branch),"Training shows people were told, not that they complied (owner decision 2026-11-30)."
+ECT-CD-07,dq_rule,HR-04,Security training no more than 30 days overdue,partial,marts.fct_dq_findings; daily run record (records branch),"Training shows people were told, not that they complied (owner decision 2026-11-30)."
