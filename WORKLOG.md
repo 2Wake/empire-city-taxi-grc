@@ -18,7 +18,7 @@ Running log of all work, decisions and open items. It's the source for progress 
 - [ ] **Access control:** simulated access live (ACC-01–07). The 79 unclassified new columns stay as an audit finding (don't fix). Real role accounts and the daily access check built (2026-11-24); access logs come with Phase 2.
 - [x] **Atlassian (Jira + Confluence):** site, MCP and docs/tickets split all done (2026-11-24).
 - [x] **Policy set (SOC 2 + ISO 27001 + PCI DSS) + policy register:** GOV-1 Done (2026-11-28).
-- [ ] **Common Control Framework (GOV-191), one plan with the portal:** GOV-192 done 2026-11-30. GOV-194 batch 1 (POL-02, 07, 09, 10) sorted with the owner and in PR (52 controls). Next: recurring tasks for untracked manual controls (drafts), batch 2 (POL-03, 04, 11, 13), batch 3 → GOV-195 → GOV-196 → GOV-197 policy pages (statements only) and GOV-198 Home scorecard → GOV-193 framework catalogs and coverage. Target end of December 2026, then readiness assessment about March 2027.
+- [ ] **Common Control Framework (GOV-191), one plan with the portal:** GOV-192 done. GOV-194 batch 1 merged (PR #38); batch 2 (POL-03, 04, 11, 13) in PR, 91 controls in total. Recurring tasks GOV-200 to GOV-205 created. Next: batch 3 (POL-01, 05, 06, 08, 12, 14, 15) → GOV-195 → GOV-196 → GOV-197 policy pages (statements only; POL-03 page switches to the catalog there) and GOV-198 Home scorecard → GOV-193 framework catalogs and coverage. Target end of December 2026, then readiness assessment about March 2027.
 - [ ] **DQ rule ownership:** add `proposed_by` (steward), `approved_by` (owner) and `approval_status` to `dq_rules.csv`. The 23 current rules are hub-drafted proposals awaiting steward and owner sign-off.
 - [ ] **Council roles and responsibilities (federated model):** flesh out each council member's duties, decision rights and time commitment; hub vs. domain (spoke) responsibilities; steward duties including DQ rule authoring.
 - [x] ~~Collate~~: dropped 2026-11-25 (company email and wait list; connecting needs a key). Replaced by Knowledge Catalog.
@@ -30,6 +30,28 @@ Running log of all work, decisions and open items. It's the source for progress 
 - [ ] **Deadlines:** O7 log lock (GOV-185; lock between 12-26 and 12-31) and the first Atlassian export (GOV-158), both by 2026-12-31. Training campaign due 2027-02-24 (R-005 expires 01-31: renew or close). Vendor due diligence (R-004) and R-008 page change control by 02-28. Done 11-28: DOC-03, rebuild test, training courses. **12-09:** policy and DOC-04 acknowledgments (blog 950312; GOV-107, GOV-108).
 - [ ] **Register approvals:** 30 rows still `proposed`. On the 12-01 agenda (item 4.3).
 - [ ] **Clean up merged branches** on GitHub (`five-tier-classification`, `governance-council`). The user asked to keep them for now.
+
+---
+
+## 2026-11-30 (late evening) — GOV-194 batch 2: POL-03, 04, 11, 13 sorted; recurring tasks created
+
+- **Recurring tasks created (owner approved the drafts):**
+  - GOV-200 monthly GitHub and Atlassian log review (first task GOV-203, due 2026-12-31);
+  - GOV-201 quarterly check of daily security reviews (GOV-204, due 2027-03-31);
+  - GOV-202 quarterly vulnerability and encryption review (GOV-205, due 2027-03-31). Part 4, the POL-11 statement 17 encryption check, was added by owner decision instead of a new epic.
+  - GOV-189 now records, at the PCI scope check, whether POL-10 statements 5 to 7 apply.
+- **Batch 2 sorted with the owner, statement by statement:** POL-03 (16), POL-04 (23), POL-11 (17), POL-13 (18). This adds 39 controls (ECT-DP-01 to 20, CD-01 to 11, CR-01 to 08), for **91 in total**.
+- **Decisions:**
+  - **Merges:** POL-03 2+8 and 3+7; POL-04 1+5+8 (tokenization meets all three); POL-11 1+2, 8+9, and 4+6+7+11 (one inherited control: providers' encryption, proven by their audit reports); POL-13 1+17, 2+7+15, 4+18, 9+10, 12+13+14.
+  - **Cross-policy reuse:** POL-04 11 → the POL-09 logs control; POL-11 13, 14 → secret scanning (VM-03); POL-11 15 → no service account keys (AC-12); POL-13 6 → card data out (CD-01).
+  - **Behavioral rules** (POL-03 5, 10, 13; POL-04 10) recorded as untested. Training will be linked as "partial" in batch 3, because training shows people were told, not that they complied.
+  - **Background:**
+    - POL-04 6;
+    - reserve rules POL-04 12, 13, 15, 16 and POL-13 8 (these apply only if card data is ever approved somewhere);
+    - POL-13 5 (a permission only).
+- **Recurring-task test links** added for batch 1 controls (LM-09, LM-11, VM-01, 05, 07, 08, 11).
+- **25 of 91 controls have no test yet.** Several are event-driven with no events so far (legal holds, deletion requests); auditors can only test their design.
+- **POL-03 in `portal.py`:** its statements, titles and checks now live in the CCF files. The portal code switches to reading them in GOV-197, together with the POL-03 page rebuild. Switching now would change the tile numbers (because of the merges) in a data-only PR, and then change them again in GOV-197.
 
 ---
 
