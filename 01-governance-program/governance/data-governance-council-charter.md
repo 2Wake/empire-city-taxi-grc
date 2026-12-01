@@ -14,8 +14,8 @@ The council exists because the right answer often depends on balancing **two leg
 ## 2. Authority
 
 The council is chartered by the CEO and led by the CDO. Its decisions are binding on all departments, subject to the escalation path in §7. The council **approves** the following:
-- [Data Classification Standard](data-classification-standard.md)
-- [Labeling Standard](labeling-standard.md)
+- [STD-03 Data Classification Standard](https://empire-city-taxi.atlassian.net/wiki/spaces/ECTG/pages/1343491)
+- [STD-04 Labeling Standard](https://empire-city-taxi.atlassian.net/wiki/spaces/ECTG/pages/1310738)
 - [Data Ownership Model](data-ownership-model.md)
 - Business glossary definitions
 - Exceptions to any of the above

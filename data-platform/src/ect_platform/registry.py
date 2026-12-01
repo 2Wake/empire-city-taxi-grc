@@ -4,7 +4,7 @@ Column descriptions are intentionally not filled in yet. They are a separate bac
 item (descriptions with deliberate, tracked gaps).
 """
 
-# Domain register: owner and steward role slugs (labeling-standard.md)
+# Domain register: owner and steward role slugs (STD-04 Labeling Standard, section 5.4; Confluence page 1310738)
 DOMAINS = {
     "rider": ("vp-rider-experience", "rider-data-steward"),
     "driver": ("vp-driver-operations", "driver-data-steward"),

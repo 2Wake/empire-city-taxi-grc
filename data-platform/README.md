@@ -41,7 +41,7 @@ generator (Python + Faker) ──► output/<date>/*.jsonl ──► loader ─�
 | `tlc_yellow_trips_sample` | NYC TLC (public) | Public | Fixed one-time copy (`sql/01_…`) |
 | `tlc_taxi_zones` | NYC TLC (public) | Public | Fixed one-time copy (`sql/02_…`) |
 
-Every table carries the labels from the [Labeling Standard](../01-governance-program/governance/labeling-standard.md) and has two extra columns: `_batch_date` (the day it arrived) and `_generator_version` (the code that made it).
+Every table carries the labels from the [STD-04 Labeling Standard](https://empire-city-taxi.atlassian.net/wiki/spaces/ECTG/pages/1310738) and has two extra columns: `_batch_date` (the day it arrived) and `_generator_version` (the code that made it).
 
 The simulation starts on **2026-01-01** with 150 office staff, 300 drivers, 2,000 riders and 1,800 cards.
 

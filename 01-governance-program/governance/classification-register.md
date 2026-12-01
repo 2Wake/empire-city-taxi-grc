@@ -3,7 +3,7 @@
 *Fictional governance process for the ECT portfolio. Status: **DRAFT v0.1**, pending council approval.*
 
 Every column in the warehouse (`raw`, `staging`, `marts`) has a classification under the
-[Data Classification Standard](data-classification-standard.md). This document explains where
+[STD-03 Data Classification Standard](https://empire-city-taxi.atlassian.net/wiki/spaces/ECTG/pages/1343491). This document explains where
 that information lives, who maintains it, and how it is checked.
 
 ## Where classifications live

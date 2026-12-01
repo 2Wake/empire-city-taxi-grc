@@ -33,6 +33,36 @@ Running log of all work, decisions and open items. It's the source for progress 
 
 ---
 
+## 2026-12-01 (afternoon) — GOV-80: STD-03 and STD-04 approved in Confluence; council follow-ups; lineage kept
+
+**Done**
+- **STD-03 Data Classification Standard** (Confluence 1343491) and **STD-04 Labeling Standard** (1310738) approved at v1.0 by the CDO *[Simulated]*, next review 2027-12-01. Register v28 and seed rows added; announcement blog 1245201 (no acknowledgment needed).
+- **Owner decisions on GOV-80 (2026-12-01):**
+  1. Update the drafts to match today while moving them, rather than moving them as written.
+  2. Split by type: POL-03 keeps the handling table; STD-03 holds tier definitions, examples, how to choose a tier, commonly missed columns, and the encryption, access-review and logging settings.
+  3. STD-04 owns every label key; STD-02 v0.4 refers to it (GOV-207).
+  4. The CDO approves under STD-01 section 8, not the council.
+- **What changed from the v0.1 drafts:**
+  - Secret is "not stored in the data platform" (POL-03 v2.0).
+  - The examples are real ECT columns.
+  - The register replaces the old classification map.
+  - Knowledge Catalog replaces Collate.
+  - Rider cards move to the `finance` domain (GV-D-008).
+  - `retention` values follow the POL-13 schedule (`3y`, `7y`, `indefinite`).
+  - `iam` and `bigquery` are added as source systems (both are used in code).
+- **Repository:**
+  - Both drafts are now pointer files.
+  - Links updated in `CLAUDE.md`, the READMEs, the charter, the org structure, `classification-register.md`, `_staging.yml` and `registry.py`.
+- **Council follow-ups created:** GOV-206 (A4, A5), GOV-207 (A2, A6), GOV-208 (A7, A8, A11; High), GOV-209 (A9). **A10 is done:** the owner corrected the `marts` dataset description on 2026-12-01; checked read-only, labels unchanged.
+- **GOV-168 closed:** Data Lineage stays on. The owner measured about $0.003 a day.
+
+**Known gaps recorded in the standards (left open for the audit)**
+- No daily check that every table has every required label key with an allowed value (STD-04 5.1). To be raised as a finding.
+- Card expiry and cardholder name are still stored, so Secret data is in the platform (GOV-148).
+- The GV-008 under-classified columns, and the free-text categories.
+
+**Not changed:** POL-03 section 8 still says the standards are "held in the repository". The repository files now point to Confluence, so the link still works. The wording gets fixed at POL-03's next revision.
+
 ## 2026-12-01 — First Data Governance Council meeting held [Simulated]; register updated
 
 **Done**

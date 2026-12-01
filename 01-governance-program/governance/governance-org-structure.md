@@ -4,7 +4,7 @@
 
 This document names who holds each governance role at ECT. It extends the [Data Ownership Model](data-ownership-model.md), which defines the roles, and feeds the [Data Governance Council Charter](data-governance-council-charter.md), which defines how those people make decisions together.
 
-> **Names here, roles everywhere else.** People are named in this document, the council charter and meeting minutes. Labels, catalog ownership and data tables reference **role slugs** (e.g. `vp-driver-operations`) per the [Labeling Standard](labeling-standard.md), so a personnel change never requires relabeling data.
+> **Names here, roles everywhere else.** People are named in this document, the council charter and meeting minutes. Labels, catalog ownership and data tables reference **role slugs** (e.g. `vp-driver-operations`) per [STD-04 Labeling Standard](https://empire-city-taxi.atlassian.net/wiki/spaces/ECTG/pages/1310738), so a personnel change never requires relabeling data.
 
 ## Reporting lines
 

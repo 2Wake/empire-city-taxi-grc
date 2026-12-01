@@ -35,7 +35,7 @@ The real trips carry synthetic `driver_id` / `rider_id` columns so they **link**
 
 | File | What it is |
 |---|---|
-| [`governance/data-classification-standard.md`](governance/data-classification-standard.md) | The four-tier scheme + handling requirements |
+| [STD-03 Data Classification Standard](https://empire-city-taxi.atlassian.net/wiki/spaces/ECTG/pages/1343491) (Confluence; [`governance/data-classification-standard.md`](governance/data-classification-standard.md) is a pointer) | The five-tier scheme; handling rules are in POL-03 |
 | [`governance/data-ownership-model.md`](governance/data-ownership-model.md) | Hub-and-spoke roles and domain ownership |
 | [`governance/column-classification-map.csv`](governance/column-classification-map.csv) | The authoritative column→classification "answer key" |
 | [`governance/business-glossary.csv`](governance/business-glossary.csv) | Glossary terms, ready to import into OpenMetadata |
