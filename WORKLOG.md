@@ -9,10 +9,10 @@ Running log of all work, decisions and open items. It's the source for progress 
 - [x] **Phase 0: generator framework.** Built, tested, and backfilled into `raw` (2026-01-01 → 2026-11-23).
 - [ ] **Reference-data issue:** raise REF-01 to REF-03 as a governance issue (reference domain owner: Data Governance Manager) in the issue register.
 - [ ] **Remediate the classification scenarios** (S01–S12) through the council process, starting with GV-003 (S01). Watch KPI #2 rise from 72.5%.
-- [ ] **Push classifications out:** Knowledge Catalog aspects (GOV-167, after the council decides STD-02 D2 and D3); optionally BigQuery policy tags on Secret columns (UI, owner).
+- [ ] **Push classifications out:** Knowledge Catalog aspects (GOV-167; STD-02 D2 and D3 decided 12-01, so it waits only on STD-02 v0.4 approval); optionally BigQuery policy tags on Secret columns (UI, owner).
 - [ ] **Table and column descriptions.** Raw-table schema files, plus dbt `.yml` with `persist_docs`. Leave about 10–15% blank on purpose, tracked in a documentation-gap register, and fill them in a later remediation sprint.
 - [ ] **Labels on tables:** applied in code on `raw`, `staging` and `marts`. **Remaining:** planted label gaps, tracked in the gap register.
-- [ ] **Council operations.** Issue register (`GV-###`) and decision log (`GV-D-###`) as dbt seeds. Agendas and minutes in Confluence (page 1048579), if the council adopts the charter amendment on 12-01.
+- [ ] **Council operations.** Issue register (`GV-###`) and decision log (`GV-D-###`) as dbt seeds (GV-010, action A5, by 2027-01-05). Charter v1.0 adopted 12-01; agendas and minutes in Confluence (page 1048579); charter to Confluence by 12-15 (A4).
 - [ ] **Phases 1–4 tables** (see the 2026-11-23 design review entry below).
 - [x] **GitHub Actions daily refresh:** live since 2026-11-24. Runs daily at 05:17 UTC (00:17 New York; moved from 05:30 New York on 2026-11-27, GOV-123), keyless, and writes run records to `data-platform/run-records/`.
 - [ ] **Access control:** simulated access live (ACC-01–07). The 79 unclassified new columns stay as an audit finding (don't fix). Real role accounts and the daily access check built (2026-11-24); access logs come with Phase 2.
@@ -23,8 +23,8 @@ Running log of all work, decisions and open items. It's the source for progress 
 - [ ] **Council roles and responsibilities (federated model):** flesh out each council member's duties, decision rights and time commitment; hub vs. domain (spoke) responsibilities; steward duties including DQ rule authoring.
 - [x] ~~Collate~~: dropped 2026-11-25 (company email and wait list; connecting needs a key). Replaced by Knowledge Catalog.
 - [ ] **ECT Data & Governance Portal (GOV-179, private):** POL-03 slice built (`uv run ect-portal`). Policy pages now come from the CCF (GOV-197); Home scorecard is GOV-198. Lineage after the GOV-168 cost check; a findings and risks page isn't needed (owner, 2026-11-30).
-- [ ] **Knowledge Catalog (STD-02, DRAFT v0.3):** council decides D2 to D4, then the one-time import and daily extract (GOV-167), Looker Studio tables, and a DOC-02 entry. Lineage cost check on or after 2026-12-02 (GOV-168).
-- [ ] **First council meeting, Tuesday 2026-12-01** (agenda and review pack: Confluence 1015810; Jira GOV-171). After it: write the minutes, log decisions as `GV-D-###`, revise STD-02 to v0.3, move the charter to Confluence if adopted, and update the register for the 30 proposed rows.
+- [ ] **Knowledge Catalog (STD-02, DRAFT v0.3):** D1 to D4 decided 12-01 (GV-D-003 to 006). Next: STD-02 v0.4 by 12-08 and e-mail vote by 12-15; CISO's DOC-02 decision by 12-08 (GOV-166); then the import and daily extract (GOV-167) and Looker Studio tables. Lineage cost check on or after 2026-12-02 (GOV-168).
+- [x] **First council meeting, 2026-12-01** [Simulated]: held; minutes on Confluence 1310722 (DRAFT until 2027-01-05); GV-D-001 to 011; issues GV-008 to 010; register updated. Next meeting 2027-01-05.
 - [ ] **Monitoring gaps (R-003, to 2027-01-31):** the Google-side watchdog is live and tested (GOV-170 Done). The daily run starts at 05:17 UTC with backup starts at 08:17 and 11:17 UTC, which skip if today is already refreshed (2026-11-28). GitHub dropped the 11-27 run entirely. If it keeps missing days, consider starting the run from Google's side.
 - [ ] **Recurring checks:** quarterly epics GOV-180 to GOV-184, monthly GOV-187 and GOV-188, annual GOV-189. Add each period's task at its start; due dates sit on the tasks, not the epics.
 - [ ] **Deadlines:** O7 log lock (GOV-185; lock between 12-26 and 12-31) and the first Atlassian export (GOV-158), both by 2026-12-31. Training campaign due 2027-02-24 (R-005 expires 01-31: renew or close). Vendor due diligence (R-004) and R-008 page change control by 02-28. Done 11-28: DOC-03, rebuild test, training courses. **12-09:** policy and DOC-04 acknowledgments (blog 950312; GOV-107, GOV-108).
@@ -32,6 +32,29 @@ Running log of all work, decisions and open items. It's the source for progress 
 - [ ] **Clean up merged branches** on GitHub (`five-tier-classification`, `governance-council`). The user asked to keep them for now.
 
 ---
+
+## 2026-12-01 — First Data Governance Council meeting held [Simulated]; register updated
+
+**Done**
+- Minutes on Confluence page 1310722 ("2026-12-01 Council Meeting: Minutes", a child of the agenda page 1015810). They are DRAFT until confirmed on 2027-01-05. They sit on a child page so the review pack stays exactly as circulated, and so updating the agenda page doesn't strip its date macros.
+- Quorum met (all 9 voting members). Notice deviation noted; nobody asked to defer.
+- **Decisions GV-D-001 to GV-D-011:**
+  - Charter v1.0 adopted with 5 amendments (9 to 0): 90 minutes, first Tuesdays (Jan 5, Feb 2, Mar 2), agendas and minutes in Confluence.
+  - Data-quality KPI defined.
+  - STD-02: D1 Option B, the change process and dataset level confirmed; D2 fields approved; **D3 vote 6 to 3 for Option 1** (Data Governance Manager and `ect-catalog` only), review June 2027; D4 approved.
+  - Knowledge Catalog recommended for DOC-02 (CISO decides by 12-08).
+  - **GV-007 closed: the Finance Data Steward stewards cardholder data in every layer.**
+  - 30 classification rows: 29 confirmed, `stg_fleet_drivers.ssn_last4` corrected to Confidential.
+  - STD-03 and STD-04 numbering agreed (GOV-80).
+  - Option B (escalation in steps) recommended to the VP People and CISO for missed acknowledgments.
+- **New issues:** GV-008 (13 under-classified columns, High), GV-009 (descriptions, Medium), GV-010 (no issue register or decision log, Medium).
+- **Register seed** (action A1): 30 rows approved by their owners on 2026-12-01, with GV-D-009 in the rationale; `stg_fleet_drivers.ssn_last4` changed to Confidential; 9 `raw.payments_rider_cards` rows moved to `finance-data-steward` (GV-D-008), which now matches the table's label. The 36 acknowledgment-table rows (generator 0.5.0) stay `proposed` for the January review (notice rule).
+
+**Not changed (on purpose)**
+- The 13 under-classified columns (GV-008): owners propose corrections by 2027-01-05. They stay findings until then.
+- The stale `marts` dataset description: an owner UI step (action A10).
+
+**Next:** Jira follow-ups for actions A2 to A11 (drafted for approval); GOV-168 cost check on 12-02.
 
 ## 2026-11-30 (night) — GOV-194 batch 3: POL-01, 05, 06, 08, 12, 14, 15 sorted; catalog complete
 
