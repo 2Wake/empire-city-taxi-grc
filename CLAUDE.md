@@ -58,12 +58,12 @@ The user leans toward a **federated (hub-and-spoke)** model. The hub (Data Gover
 
 ## Governance standards (source of truth)
 
-All in `01-governance-program/governance/`:
+In `01-governance-program/governance/`, except STD-03 and STD-04, which live in Confluence (GOV-80, 2026-12-01):
 
 | File | Defines |
 |---|---|
-| `data-classification-standard.md` | Five tiers: **Secret → Confidential → Sensitive → Internal → Public**. `marts` is capped at Sensitive. |
-| `labeling-standard.md` | Required labels, the domain register, formatting rules |
+| [STD-03 Data Classification Standard](https://empire-city-taxi.atlassian.net/wiki/spaces/ECTG/pages/1343491) (Confluence; the repo file is a pointer) | Five tiers: **Secret → Confidential → Sensitive → Internal → Public**. `marts` is capped at Sensitive. |
+| [STD-04 Labeling Standard](https://empire-city-taxi.atlassian.net/wiki/spaces/ECTG/pages/1310738) (Confluence; the repo file is a pointer) | Required labels, the domain register, formatting rules |
 | `classification-register.md` | How column classification is managed. The register and its answer key are dbt seeds in `data-platform/dbt/seeds/governance/`. (`column-classification-map.csv` is the superseded Project 1 map.) |
 | `data-ownership-model.md`, `governance-org-structure.md`, `data-governance-council-charter.md` | Roles, named people, council, RACI |
 

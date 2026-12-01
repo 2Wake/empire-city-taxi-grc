@@ -1,6 +1,6 @@
 version: 2
 
-# Labels per the Labeling Standard (01-governance-program/governance/labeling-standard.md).
+# Labels per STD-04 Labeling Standard (Confluence page 1310738).
 # Each label set is written out once (&name) and reused below (*name).
 # Staging keeps raw values as they are, defects included. The data-quality rules run in
 # marts/governance/fct_dq_findings (one place for all rule logic); only structural tests live here.
