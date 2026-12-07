@@ -1,0 +1,11 @@
+epic_key,title,frequency,first_task_key,first_due
+GOV-180,Quarterly access review (POL-02),quarterly,GOV-113,2027-03-31
+GOV-181,Quarterly risk register review and CISO report (POL-06),quarterly,GOV-114,2027-03-31
+GOV-182,Quarterly change sample review (POL-07),quarterly,GOV-115,2027-03-31
+GOV-183,Quarterly card-data checks: retention and discovery scan (POL-04 and POL-13),quarterly,GOV-116,2027-03-31
+GOV-184,Quarterly Jira and Confluence export stored outside Atlassian (POL-15),quarterly,GOV-158,2026-12-31
+GOV-187,Monthly policy administration report (STD-01 and POL-06),monthly,GOV-112,2026-12-31
+GOV-189,Annual compliance cycle (POL-01 and STD-01),annual,GOV-119,2027-11-24
+GOV-200,Monthly GitHub and Atlassian log review (POL-09 st. 17),monthly,GOV-203,2026-12-31
+GOV-201,Quarterly check that every daily security review happened (POL-09 st. 22),quarterly,GOV-204,2027-03-31
+GOV-202,Quarterly vulnerability and encryption review (POL-10 and POL-11),quarterly,GOV-205,2027-03-31
