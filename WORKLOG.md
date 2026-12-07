@@ -58,6 +58,17 @@ Running log of all work, decisions and open items. It's the source for progress 
 - **Tests:** 4 new portal tests (worst status, statement order with 16a, no codes on policy pages, Audit view contents, manual evidence shown as "Done by people"). `uv run pytest`: 67 passed.
 - **Browser check** (local 127.0.0.1 server): POL-02 shows 20 tiles, the legend has 9 entries, the Audit view lists 145 controls, and the console shows no errors.
 
+**Remediation on failing tiles (owner feedback, same day)**
+- The owner noted the "list what to fix" queries were missing from the policy pages. They had been moved to the Audit view under decision 3.
+- **Decision:** an info icon on every **Failing** tile.
+  - The popover leads with plain-words steps for each problem (what, how many, what to do), then the owner role, then the copyable query.
+  - **Codes appear only inside the query box**, a narrow exception to the no-codes rule. The tile face and the steps stay code-free (tested).
+- **Built:**
+  - plain fix steps for all 25 rules (ACC-01 to 10, CLS-01 to 08, HR-01 to 04, PCI-01 to 03);
+  - read-only queries, one per findings table (classification, role access, record findings), with the fix steps as comments;
+  - non-classification queries say "normal process (POL-07)" instead of the classification approval line.
+- **All 22 failing tiles have the icon.** The 16 distinct queries were dry-run in BigQuery, and all are valid. The popover was checked in the browser.
+
 **Results (2026-12-07, 283 statements)**
 
 | Status | Statements |

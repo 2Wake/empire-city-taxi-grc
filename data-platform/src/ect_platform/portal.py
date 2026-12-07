@@ -123,8 +123,12 @@ RULE_FIX = {
 }
 
 
-def _header(title: str, fixes: list[str]) -> str:
-    return (f"-- {title}\n" + "".join(f"-- Fix: {f}\n" for f in fixes) + CHANGE)
+GENERIC_CHANGE = ("-- Changes go through the normal process (POL-07: pull request or ticket, with the owner's "
+                  "approval).\n-- The next daily run re-checks and clears the finding.\n")
+
+
+def _header(title: str, fixes: list[str], change: str = CHANGE) -> str:
+    return (f"-- {title}\n" + "".join(f"-- Fix: {f}\n" for f in fixes) + change)
 
 
 def rule_sql(rules: list[str], title: str = "", layer: str | None = None) -> str:
@@ -502,6 +506,84 @@ CONTROL_TO_TILE = {"failing": "failing", "evidence_overdue": "overdue", "no_test
                    "partly_tested_passing": "partly"}
 
 
+# Remediation on failing tiles (owner decision 2026-12-07): plain-words steps first, then the query that lists
+# exactly what to fix. Codes appear only inside the query box. Steps never name a check code.
+REMEDIATION = {
+    "ACC-01": ("Access granted outside the approved roles",
+               "Remove the grant. If the job needs it, request the matching role from the access matrix."),
+    "ACC-02": ("A leaver still has access",
+               "Revoke it now (the rule is within 24 hours of leaving), then find out why offboarding missed it."),
+    "ACC-03": ("A mover kept access from their old job",
+               "Remove what the new job doesn't need (the rule is within 5 business days of the move)."),
+    "ACC-04": ("Access approved by the person who got it",
+               "Revoke the grant. The person asks again and someone else approves it."),
+    "ACC-05": ("Time-limited access still active after its end date",
+               "Revoke it, or renew it with a fresh approval and a new end date."),
+    "ACC-06": ("Access granted with no approval recorded",
+               "Revoke it until an approval is recorded, then grant it again."),
+    "ACC-07": ("Access approved by the wrong person",
+               "Get approval from the approver the access matrix names, or revoke the grant."),
+    "ACC-08": ("A role account can reach more data than it should",
+               "Remove the extra permission from the role account in the Google Cloud console."),
+    "ACC-09": ("A role account can't reach data it should",
+               "Add the missing permission, as far as the access matrix allows."),
+    "ACC-10": ("The access check couldn't run for a role account",
+               "Read the daily run log, fix the check, and run it again."),
+    "CLS-01": ("Columns with no classification",
+               "The steward proposes a tier in the classification register; the data owner approves."),
+    "CLS-02": ("Register entries for columns that no longer exist", "The steward removes the entries."),
+    "CLS-03": ("Classifications not yet approved",
+               "The data owner approves. Secret and Confidential also need the CISO and the Privacy Officer."),
+    "CLS-04": ("Table label doesn't match its most sensitive column",
+               "Correct the table's classification label, or the column classifications."),
+    "CLS-05": ("Copied columns that changed tier between layers",
+               "Restore the source tier, unless the value is masked, generalized or aggregated and that's recorded."),
+    "CLS-06": ("Columns above the marts limit (Sensitive)",
+               "Mask, generalize or aggregate the column, or remove it. Secret data here is a security incident."),
+    "CLS-07": ("Register steward differs from the table's steward label", "Make the two match."),
+    "CLS-08": ("Classification values that aren't one of the five tiers",
+               "Use Secret, Confidential, Sensitive, Internal or Public, spelled exactly."),
+    "HR-01": ("Active drivers without a cleared background check",
+              "Stop the driver taking trips until the check clears (PRC-04)."),
+    "HR-02": ("Raw or staging access without screening", "Remove the access until screening is complete."),
+    "HR-03": ("Confidentiality terms not agreed before starting", "Get the terms signed and recorded."),
+    "HR-04": ("Security training more than 30 days overdue",
+              "The person completes the course; escalation follows POL-14."),
+    "PCI-01": ("Card terminal inspections overdue", "Inspect the terminal and record the inspection."),
+    "PCI-02": ("Payment page scripts not approved",
+               "Approve the script with a recorded reason, or remove it from the page."),
+    "PCI-03": ("Payment page change checks done late", "Run the check, record it, and find out why it was late."),
+}
+DQ_T = f"`{P}.marts.fct_dq_findings`"
+ROLE_T = f"`{P}.marts.fct_role_access_tests`"
+
+
+def fix_queries(rules: list[str]) -> list[dict]:
+    """Read-only queries that list what to fix, one per findings table. Fix steps go in the comments."""
+    rules = sorted(set(rules))
+    out = []
+    cls = [r for r in rules if r.startswith("CLS-")]
+    role = [r for r in rules if r in ("ACC-08", "ACC-09", "ACC-10")]
+    dq = [r for r in rules if r not in cls and r not in role]
+    steps = lambda rs: [f"{REMEDIATION[r][0]}: {REMEDIATION[r][1]}" for r in rs if r in REMEDIATION]
+    if cls:
+        out.append({"label": "Columns and tables to fix", "sql": rule_sql(cls)})
+    if role:
+        rl = ", ".join(f"'{r}'" for r in role)
+        out.append({"label": "Role accounts to fix", "sql":
+                    _header("Role account access that doesn't match the access matrix", steps(role), GENERIC_CHANGE) +
+                    f"select rule_id, service_account, access_role, dataset, method, expected, observed, detail\n"
+                    f"from {ROLE_T}\nwhere rule_id in ({rl}) and result != 'pass'\n"
+                    f"order by rule_id, service_account, dataset;"})
+    if dq:
+        rl = ", ".join(f"'{r}'" for r in dq)
+        out.append({"label": "Records to fix", "sql":
+                    _header("Records failing the check (record_id is the record's own ID in that table)", steps(dq), GENERIC_CHANGE) +
+                    f"select rule_id, table_name, record_id\nfrom {DQ_T}\nwhere rule_id in ({rl})\n"
+                    f"order by rule_id, record_id;"})
+    return out
+
+
 def _stmt_key(s: str):
     m = re.match(r"(\d+)(.*)", str(s))
     return (int(m.group(1)), m.group(2)) if m else (10**6, str(s))
@@ -544,6 +626,7 @@ def policy_pages(bq: dict, today: date) -> dict:
     for t in bq.get("ccf_tests", []):
         tests_by.setdefault(t["control_id"], []).append(t)
     register = {r["doc_id"]: r for r in bq.get("policy_register", [])}
+    owner_of = {c["control_id"]: c.get("owner_role", "") for c in bq.get("ccf_controls", [])}
 
     grouped = {}
     for r in bq.get("ccf_statements", []):
@@ -559,13 +642,19 @@ def policy_pages(bq: dict, today: date) -> dict:
             tiles = {c: control_tile(c, status, tests_by.get(c, [])) for c in ctl_ids}
             worst = min(ctl_ids, key=lambda c: RANK[tiles[c]])
             tile = tiles[worst]
-        count = None
+        count = fix = None
         if tile == "failing":
-            merged = {}
+            merged, owners = {}, set()
             for c in ctl_ids:
                 if status.get(c, {}).get("control_status") == "failing":
                     merged.update(_failing_counts(status[c].get("failing_tests")))
+                    owners.add(status[c].get("owner_role") or owner_of.get(c, ""))
             count = sum(merged.values())
+            fix = {"items": [{"what": REMEDIATION.get(r, ("Other problems", ""))[0],
+                              "steps": REMEDIATION.get(r, ("", "See the Audit view."))[1], "count": n}
+                             for r, n in sorted(merged.items())],
+                   "who": ", ".join(sorted(o for o in owners if o)),
+                   "queries": fix_queries(list(merged))}
         pointer = next((r.get("points_to") for r in rows if r["link_type"] == "pointer" and r.get("points_to")), "")
         first = rows[0]
         policies.setdefault(pid, []).append({
@@ -575,6 +664,7 @@ def policy_pages(bq: dict, today: date) -> dict:
             "status": tile, "label": dict(TILE_STATUSES)[tile], "count": count,
             "how": how_checked(tile, status.get(worst) if worst else None, as_of),
             "via": f"Met through {pointer}" if pointer else "",
+            "fix": fix,
         })
 
     pages = []
@@ -696,7 +786,8 @@ padding:8px 10px;font:12px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wra
 .rules{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.rules span.r{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 10px}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:12px 0 22px}
 .st{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--man);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:5px}
-.st .hd{font-size:12px;color:var(--mute)}.st .t{font-weight:600}.st .m{font-size:12px;color:var(--mute)}
+.st .hd{font-size:12px;color:var(--mute);display:flex;justify-content:space-between;align-items:center}
+.fx{margin:6px 0 8px;padding-left:18px}.fx li{margin-bottom:4px}.q{margin-top:8px}.st .t{font-weight:600}.st .m{font-size:12px;color:var(--mute)}
 .s-failing,.s-overdue{border-left-color:var(--find)}.s-not_tested,.s-not_shown{border-left-color:var(--att)}
 .s-passing,.s-people{border-left-color:var(--pass)}.s-partly,.s-not_due{border-left-color:var(--acc)}
 .c-failing,.c-overdue{color:var(--find)}.c-not_tested,.c-not_shown{color:var(--att)}.c-passing,.c-people{color:var(--pass)}
@@ -748,7 +839,7 @@ const cols=D.tables.reduce((n,t)=>n+t.columns.length,0), classified=D.tables.red
 const info=(sql,label)=>sql?`<span class="info" tabindex="0" onclick="event.stopPropagation()"><span class="i">i</span>
 <span class="pop" tabindex="-1"><span class="ph"><span>${esc(label||'Query: lists what to fix')} · paste into BigQuery</span>
 <button type="button" onclick="copySql(this)">Copy</button></span><pre>${esc(sql)}</pre></span></span>`:'';
-function copySql(b){const t=b.closest('.pop').querySelector('pre').textContent,done=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)};
+function copySql(b){const t=(b.closest('.q')||b.closest('.pop')).querySelector('pre').textContent,done=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)};
 if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,()=>fallback(t,done))}else fallback(t,done)}
 function fallback(t,done){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();
 try{document.execCommand('copy');done()}finally{a.remove()}}
@@ -772,7 +863,11 @@ function renderPolicy(){const p=D.policies[+pp.value||0];if(!p)return;
 document.getElementById('phead').innerHTML=`<h2>${esc(p.policy)} ${esc(p.title)}</h2><div class="muted">Version ${esc(p.version)} · ${p.tiles.length} statements ·
 ${p.url?`<a href="${esc(p.url)}" target="_blank">Open the policy in Confluence</a>`:''}</div>`;
 document.getElementById('pchips').innerHTML=D.tile_statuses.filter(([k])=>p.counts[k]).map(([k,l])=>`<span class="c-${k}">${esc(l)}: ${p.counts[k]}</span>`).join('');
-document.getElementById('ptiles').innerHTML=p.tiles.map(t=>`<div class="st s-${t.status}"><div class="hd">${esc(p.policy)} · Statement ${esc(t.statement)}</div>
+const fixPop=f=>`<span class="info" tabindex="0"><span class="i">i</span><span class="pop" tabindex="-1"><strong>What to fix</strong>
+<ul class="fx">${f.items.map(i=>`<li><strong>${esc(i.what)}</strong> (${fmt(i.count)}): ${esc(i.steps)}</li>`).join('')}</ul>
+${f.who?`<p class="muted">Owner: ${esc(f.who)}. Changes go through the normal process (pull request or ticket), never edited directly in BigQuery.</p>`:''}
+${f.queries.map(q=>`<div class="q"><span class="ph"><span>Query: ${esc(q.label)} · paste into BigQuery</span><button type="button" onclick="copySql(this)">Copy</button></span><pre>${esc(q.sql)}</pre></div>`).join('')}</span></span>`;
+document.getElementById('ptiles').innerHTML=p.tiles.map(t=>`<div class="st s-${t.status}"><div class="hd"><span>${esc(p.policy)} · Statement ${esc(t.statement)}</span>${t.fix?fixPop(t.fix):''}</div>
 <div class="t">${esc(t.title)}</div><div><span class="pill c-${t.status}">${esc(t.label)}${t.count!=null?' ('+fmt(t.count)+')':''}</span></div>
 <div class="m">${esc(t.how)}${t.via?' · '+esc(t.via):''}</div>${t.url?`<div class="m"><a href="${esc(t.url)}" target="_blank">Read the full statement in Confluence</a></div>`:''}</div>`).join('')}
 pp.oninput=renderPolicy;renderPolicy();

@@ -182,7 +182,10 @@ def test_policy_tiles_show_the_worst_status_in_plain_words():
 
 def test_policy_pages_carry_no_codes():
     snap = portal.assemble(ccf_bq(), REGISTER, MANIFEST, TODAY)
-    text = json.dumps(snap["policies"])
+    # Codes may appear only inside the remediation query box (owner decision 2026-12-07).
+    faces = [{k: v for k, v in tile.items() if k != "fix"} for p in snap["policies"] for tile in p["tiles"]]
+    steps = [i for p in snap["policies"] for tile in p["tiles"] if tile["fix"] for i in tile["fix"]["items"]]
+    text = json.dumps(faces) + json.dumps(steps)
     assert not re.search(r"ECT-[A-Z]+-\d|\b(ACC|CLS|CFG|DQ|HR|PCI)-\d", text)
     assert "Read the full statement" not in text   # link text lives in the page template, URL only here
     assert all(t["url"].endswith("/557061") for t in snap["policies"][0]["tiles"])
@@ -205,3 +208,28 @@ def test_manual_control_passing_is_done_by_people():
                         for s in bq["ccf_status"]]
     t = tiles_of(portal.assemble(bq, REGISTER, MANIFEST, TODAY))["16a"]
     assert t["status"] == "people" and "last done 2026-12-01" in t["how"]
+
+
+def test_failing_tiles_carry_plain_fix_steps_and_read_only_queries():
+    t = tiles_of(portal.assemble(ccf_bq(), REGISTER, MANIFEST, TODAY))
+    fix = t["1"]["fix"]
+    assert [i["count"] for i in fix["items"]] == [5, 4]
+    assert fix["items"][0]["what"] == "Access granted with no approval recorded"
+    assert fix["who"] == "ciso"
+    assert len(fix["queries"]) == 1
+    q = fix["queries"][0]["sql"]
+    assert "'ACC-06', 'ACC-07'" in q and "-- Fix:" in q and "empire-city-taxi." in q
+    body = "\n".join(l for l in q.splitlines() if not l.startswith("--")).lower()
+    assert body.lstrip().startswith("select")
+    assert not any(w in body.split() for w in ("update", "delete", "insert", "merge", "drop", "alter"))
+    assert t["3"]["fix"] is None and t["4"]["fix"] is None     # only failing tiles get the icon
+
+
+def test_fix_queries_split_by_source():
+    qs = portal.fix_queries(["CLS-01", "ACC-08", "HR-01", "PCI-02"])
+    assert [q["label"] for q in qs] == ["Columns and tables to fix", "Role accounts to fix", "Records to fix"]
+    assert "fct_role_access_tests" in qs[1]["sql"] and "result != 'pass'" in qs[1]["sql"]
+    assert "'HR-01', 'PCI-02'" in qs[2]["sql"]
+    assert "POL-03 st. 3" not in qs[1]["sql"] + qs[2]["sql"]   # the classification process is for CLS only
+    assert "POL-03 st. 3" in qs[0]["sql"]
+    assert set(portal.REMEDIATION) >= {r for r in portal.RULES}   # every CLS rule has plain steps
