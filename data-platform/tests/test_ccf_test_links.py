@@ -41,6 +41,10 @@ WORKFLOWS = "\n".join(_read(p) for p in (REPO / ".github" / "workflows").glob("*
 
 DBT_MODELS = {p.stem for p in (ROOT / "dbt" / "models").rglob("*.sql")}
 DBT_SINGULAR_TESTS = {p.stem for p in (ROOT / "dbt" / "tests").glob("*.sql")}
+# Recurring Jira epics: listed, with their first due date, in ccf_recurring_tasks.csv (GOV-196).
+with open(SEEDS / "ccf_recurring_tasks.csv", newline="", encoding="utf-8") as _f:
+    RECURRING_EPICS = {r["epic_key"] for r in csv.DictReader(_f)}
+
 UNIT_TESTS = {m for p in (ROOT / "tests").glob("test_*.py")
               for m in re.findall(r"^def (test_\w+)\(", _read(p), flags=re.M)}
 
@@ -75,7 +79,7 @@ RESOLVERS = {
     "dbt_model": lambda ref: ref in DBT_MODELS,
     "dbt_test": lambda ref: ref in DBT_SINGULAR_TESTS,
     "unit_test": lambda ref: ref in UNIT_TESTS,
-    "recurring_task": lambda ref: re.fullmatch(r"GOV-\d+", ref) is not None,
+    "recurring_task": lambda ref: ref in RECURRING_EPICS,
     "jira_records": lambda ref: bool(ref.strip()),
     "meeting_minutes": lambda ref: bool(ref.strip()),
 }
@@ -102,6 +106,7 @@ def test_every_linked_test_exists():
     ("dbt_test", "assert_does_not_exist"),
     ("unit_test", "test_does_not_exist"),
     ("recurring_task", "the access review"),
+    ("recurring_task", "GOV-9999"),
 ])
 def test_a_made_up_reference_is_caught(test_type, ref):
     """The check would be worthless if it passed everything: each rule must reject a reference that isn't real."""

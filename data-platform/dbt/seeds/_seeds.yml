@@ -198,6 +198,44 @@ seeds:
       - name: coverage
         data_tests:
           - accepted_values: {arguments: {values: [full, partial]}}
+  - name: ccf_control_evidence
+    description: >
+      Evidence log for manual controls (DOC-11 D4; PRC-06 Part D): one row per time a manual control was
+      actually performed, with who (role slug), the evidence link and when it's next due. Added through a pull
+      request within 5 business days of the activity. Never backdated, never invented; simulated activities
+      say [Simulated]. A missing row means the control shows overdue once it's due. GOV-196.
+    config:
+      column_types: {performed_on: date, next_due: date}
+      labels: {domain: governance, layer: staging, data_owner: ciso, data_steward: data-governance-manager, classification: internal, source_system: governance, data_origin: synthetic, contains_pii: "false", pci_scope: "false", retention: indefinite}
+    columns:
+      - name: control_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('ccf_controls'), field: control_id}}
+      - name: performed_on
+        data_tests: [not_null]
+      - name: performed_by_role
+        data_tests: [not_null]
+      - name: evidence_link
+        data_tests: [not_null]
+      - name: next_due
+        data_tests: [not_null]
+  - name: ccf_recurring_tasks
+    description: >
+      The recurring Jira epics that manual controls are tested through (ccf_control_tests test_type
+      recurring_task), with the due date of each epic's first task, taken from Jira on 2026-12-07. Before any
+      evidence is logged, a control is "not yet due" until that date and overdue after it. GOV-196.
+    config:
+      column_types: {first_due: date}
+      labels: {domain: governance, layer: staging, data_owner: ciso, data_steward: data-governance-manager, classification: internal, source_system: governance, data_origin: synthetic, contains_pii: "false", pci_scope: "false", retention: indefinite}
+    columns:
+      - name: epic_key
+        data_tests: [unique, not_null]
+      - name: frequency
+        data_tests:
+          - accepted_values: {arguments: {values: [monthly, quarterly, annual]}}
+      - name: first_due
+        data_tests: [not_null]
   - name: training_courses
     description: >
       Security awareness training courses (POL-14 section 5.3, decision 3(c): Confluence courses with a

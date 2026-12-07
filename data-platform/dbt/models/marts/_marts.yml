@@ -270,6 +270,48 @@ models:
       - name: review_status
         data_tests:
           - accepted_values: {arguments: {values: ['overdue', 'due_within_60_days', 'current', 'not_approved']}}
+  - name: dim_controls
+    description: >
+      Common Control Framework controls (DOC-11; GOV-196): each control with its domain, owner role,
+      frequency, nature, key flag, and how many policy statements and tests link to it.
+    config: {labels: {domain: governance, layer: marts, data_owner: ciso, data_steward: data-governance-manager, classification: internal, source_system: governance, data_origin: synthetic, contains_pii: "false", pci_scope: "false", retention: indefinite}}
+    columns:
+      - name: control_id
+        data_tests: [unique, not_null]
+  - name: fct_control_status
+    description: >
+      Daily status of every active control (GOV-196), kept as history. Rule tests (ACC, CLS, HR, PCI) are
+      judged from today's findings; manual controls from the evidence log (PRC-06 Part D) and their first
+      due date; config checks, security alerts, daily commands, models and unit tests are "not measured" here
+      because their results live on the records branch or in pull requests. Status is the worst link:
+      no_test, failing, evidence_overdue, passing (needs a passing full-coverage test), partly_tested_passing
+      (only partial tests pass), evidence_not_yet_due, not_measured.
+    config: {labels: {domain: governance, layer: marts, data_owner: ciso, data_steward: data-governance-manager, classification: internal, source_system: derived, data_origin: synthetic, contains_pii: "false", pci_scope: "false", retention: indefinite}}
+    columns:
+      - name: control_id
+        data_tests: [not_null]
+      - name: control_status
+        data_tests:
+          - accepted_values: {arguments: {values: ['no_test', 'failing', 'evidence_overdue', 'passing', 'partly_tested_passing', 'evidence_not_yet_due', 'not_measured']}}
+  - name: fct_ccf_findings
+    description: >
+      Common Control Framework gaps found today (GOV-196): CCF-02 control with no test, CCF-03 control
+      with no policy statement, CCF-04 manual evidence overdue. CCF-01 comes with GOV-193. Warnings only:
+      a gap is recorded and triaged (PRC-06), never cleared by editing rows.
+    config: {labels: {domain: governance, layer: marts, data_owner: ciso, data_steward: data-governance-manager, classification: internal, source_system: derived, data_origin: synthetic, contains_pii: "false", pci_scope: "false", retention: indefinite}}
+    data_tests:
+      - rule_has_no_findings:
+          name: ccf_02_control_without_test
+          arguments: {rule_id: CCF-02}
+          config: {severity: warn, meta: {rule_id: CCF-02, dimension: Control framework, origin: observed}}
+      - rule_has_no_findings:
+          name: ccf_03_control_without_policy_statement
+          arguments: {rule_id: CCF-03}
+          config: {severity: warn, meta: {rule_id: CCF-03, dimension: Control framework, origin: observed}}
+      - rule_has_no_findings:
+          name: ccf_04_manual_evidence_overdue
+          arguments: {rule_id: CCF-04}
+          config: {severity: warn, meta: {rule_id: CCF-04, dimension: Control framework, origin: observed}}
   - name: fct_training_completions
     description: >
       SIMULATED training. One row per active employee per required security training course (POL-14

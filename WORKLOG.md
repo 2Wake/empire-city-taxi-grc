@@ -18,7 +18,7 @@ Running log of all work, decisions and open items. It's the source for progress 
 - [ ] **Access control:** simulated access live (ACC-01–07). The 79 unclassified new columns stay as an audit finding (don't fix). Real role accounts and the daily access check built (2026-11-24); access logs come with Phase 2.
 - [x] **Atlassian (Jira + Confluence):** site, MCP and docs/tickets split all done (2026-11-24).
 - [x] **Policy set (SOC 2 + ISO 27001 + PCI DSS) + policy register:** GOV-1 Done (2026-11-28).
-- [ ] **Common Control Framework (GOV-191), one plan with the portal:** GOV-192 done. GOV-194 done in 3 batches: PR #38 merged, PR #39 (batch 2) and the batch 3 PR open; all 15 policies mapped (283 statements, 145 controls). GOV-195 (2026-12-07): test-link check added, 126 links, 48 controls with no test (recorded gaps). Framework mappings moved to GOV-193 (owner, option A). Recurring tasks GOV-200 to GOV-205 created. Next: GOV-196 → GOV-197 policy pages (statements only; POL-03 page switches to the catalog there) and GOV-198 Home scorecard → GOV-193 framework catalogs, mappings and coverage. Target end of December 2026, then readiness assessment about March 2027.
+- [ ] **Common Control Framework (GOV-191), one plan with the portal:** GOV-192 done. GOV-194 done in 3 batches: PR #38 merged, PR #39 (batch 2) and the batch 3 PR open; all 15 policies mapped (283 statements, 145 controls). GOV-195 (2026-12-07): test-link check added, 126 links, 48 controls with no test (recorded gaps). Framework mappings moved to GOV-193 (owner, option A). GOV-196 (2026-12-07): daily control status (`fct_control_status`), evidence log, CCF-02 to CCF-04; framework coverage and CCF-01 moved to GOV-193. Recurring tasks GOV-200 to GOV-205 created. Next: GOV-197 policy pages (statements only; POL-03 page switches to the catalog there) and GOV-198 Home scorecard → GOV-193 framework catalogs, mappings and coverage. Target end of December 2026, then readiness assessment about March 2027.
 - [ ] **DQ rule ownership:** add `proposed_by` (steward), `approved_by` (owner) and `approval_status` to `dq_rules.csv`. The 23 current rules are hub-drafted proposals awaiting steward and owner sign-off.
 - [ ] **Council roles and responsibilities (federated model):** flesh out each council member's duties, decision rights and time commitment; hub vs. domain (spoke) responsibilities; steward duties including DQ rule authoring.
 - [x] ~~Collate~~: dropped 2026-11-25 (company email and wait list; connecting needs a key). Replaced by Knowledge Catalog.
@@ -30,6 +30,58 @@ Running log of all work, decisions and open items. It's the source for progress 
 - [ ] **Deadlines:** O7 log lock (GOV-185; lock between 12-26 and 12-31) and the first Atlassian export (GOV-158), both by 2026-12-31. Training campaign due 2027-02-24 (R-005 expires 01-31: renew or close). Vendor due diligence (R-004) and R-008 page change control by 02-28. Done 11-28: DOC-03, rebuild test, training courses. **12-09:** policy and DOC-04 acknowledgments (blog 950312; GOV-107, GOV-108).
 - [ ] **Register approvals:** 30 rows still `proposed`. On the 12-01 agenda (item 4.3).
 - [ ] **Clean up merged branches** on GitHub (`five-tier-classification`, `governance-council`). The user asked to keep them for now.
+
+---
+
+## 2026-12-07 (later) — GOV-196: daily control status, evidence log, CCF checks
+
+**Owner decisions (2026-12-07)**
+1. `fct_framework_coverage` and CCF-01 move to GOV-193 (they need its requirement catalogs), the same reasoning as option A on GOV-195.
+2. Manual evidence comes from a repo evidence log (`ccf_control_evidence.csv`, DOC-11 D4, PRC-06 Part D), not a Jira token.
+3. Config-check, security-alert and daily-command results stay on the `records` branch for now and show as "not measured" in the warehouse.
+
+**Built**
+- **Seeds:**
+  - `ccf_control_evidence.csv`: PRC-06 Part D columns. One row so far: ECT-DP-13, council meeting 2026-12-01 *[Simulated]*, next due 2027-01-05.
+  - `ccf_recurring_tasks.csv`: the 10 recurring epics with their first task's due date, read from Jira today.
+- **Models:**
+  - `dim_controls`: each control with its statement and test counts.
+  - `fct_control_status`: incremental, one row per control per day.
+  - `fct_ccf_findings`: CCF-02 (no test), CCF-03 (no policy statement), CCF-04 (manual evidence overdue), all warnings.
+- **Tests:**
+  - a singular test for one row per control per day;
+  - `test_ccf_test_links.py` now requires recurring-task links to name an epic in `ccf_recurring_tasks.csv`, so a mistyped GOV key fails (closes limit 2 from the PR #43 review).
+- **How status works:**
+  - rule tests (ACC, CLS, HR, PCI) pass with zero findings today;
+  - manual links are current until `next_due`, or "not yet due" until the epic's first due date, then overdue;
+  - other test types are not measured here;
+  - a control takes its worst link's status.
+
+**Design flaw caught before merge**
+- The first build showed 14 passing controls. 11 passed only on a **partial** test. Ten of them rested on HR-04 ("no training more than 30 days overdue"), which can't fail before training is due on 2027-02-24. So "Keep card data off laptops" looked passing on near-irrelevant evidence.
+- **Fix:** `passing` needs a passing test with **full** coverage. Otherwise the status is `partly_tested_passing`.
+- **Lesson:** a status roll-up must respect coverage, or partial evidence is reported as assurance.
+
+**First results (2026-12-07, 145 controls)**
+
+| Status | Controls | Key controls |
+|---|---|---|
+| Evidence not yet due | 49 | 30 |
+| No test | 48 | 21 |
+| Not measured in the warehouse | 19 | 18 |
+| Failing | 15 | 12 |
+| Partly tested, passing | 11 | 5 |
+| Passing | 3 | 2 |
+
+- **Failing:** AC-01, 02, 03, 05, 06, 07; CD-10, CD-11; DP-01, 02, 03, 04, 06, 09; HR-05. These are the known access, classification, PCI and HR findings, now shown per control.
+- **Passing:** AC-17, DP-13 and HR-07.
+  - HR-07 passes because no one is overdue yet. Its training is due 2027-02-24.
+- **CCF-02 warns 48; CCF-03 and CCF-04 find nothing today.** CCF-04 starts firing if the December tasks aren't logged: GOV-158 export, GOV-112 report and GOV-203 log review, all due 12-31.
+- `dbt build` of the CCF seeds and models: PASS=38, WARN=1 (CCF-02), ERROR=0. `uv run pytest`: 63 passed.
+
+**Known limits**
+- Evidence is matched per control, not per task. A control tested by both a quarterly and an annual task is "current" once either is logged.
+- `dq_rules.csv` doesn't list the CCF rules, as with CLS (F35, GOV-147, left open).
 
 ---
 
