@@ -18,7 +18,7 @@ Running log of all work, decisions and open items. It's the source for progress 
 - [ ] **Access control:** simulated access live (ACC-01–07). The 79 unclassified new columns stay as an audit finding (don't fix). Real role accounts and the daily access check built (2026-11-24); access logs come with Phase 2.
 - [x] **Atlassian (Jira + Confluence):** site, MCP and docs/tickets split all done (2026-11-24).
 - [x] **Policy set (SOC 2 + ISO 27001 + PCI DSS) + policy register:** GOV-1 Done (2026-11-28).
-- [ ] **Common Control Framework (GOV-191), one plan with the portal:** GOV-192 done. GOV-194 done in 3 batches: PR #38 merged, PR #39 (batch 2) and the batch 3 PR open; all 15 policies mapped (283 statements, 145 controls). GOV-195 (2026-12-07): test-link check added, 126 links, 48 controls with no test (recorded gaps). Framework mappings moved to GOV-193 (owner, option A). GOV-196 (2026-12-07): daily control status (`fct_control_status`), evidence log, CCF-02 to CCF-04; framework coverage and CCF-01 moved to GOV-193. Recurring tasks GOV-200 to GOV-205 created. Next: GOV-197 policy pages (statements only; POL-03 page switches to the catalog there) and GOV-198 Home scorecard → GOV-193 framework catalogs, mappings and coverage. Target end of December 2026, then readiness assessment about March 2027.
+- [ ] **Common Control Framework (GOV-191), one plan with the portal:** GOV-192 done. GOV-194 done in 3 batches: PR #38 merged, PR #39 (batch 2) and the batch 3 PR open; all 15 policies mapped (283 statements, 145 controls). GOV-195 (2026-12-07): test-link check added, 126 links, 48 controls with no test (recorded gaps). Framework mappings moved to GOV-193 (owner, option A). GOV-196 (2026-12-07): daily control status (`fct_control_status`), evidence log, CCF-02 to CCF-04; framework coverage and CCF-01 moved to GOV-193. Recurring tasks GOV-200 to GOV-205 created. GOV-197 (2026-12-07): policy pages for all 15 policies and the Audit view. Next: GOV-198 Home scorecard → GOV-193 framework catalogs, mappings and coverage. Target end of December 2026, then readiness assessment about March 2027.
 - [ ] **DQ rule ownership:** add `proposed_by` (steward), `approved_by` (owner) and `approval_status` to `dq_rules.csv`. The 23 current rules are hub-drafted proposals awaiting steward and owner sign-off.
 - [ ] **Council roles and responsibilities (federated model):** flesh out each council member's duties, decision rights and time commitment; hub vs. domain (spoke) responsibilities; steward duties including DQ rule authoring.
 - [x] ~~Collate~~: dropped 2026-11-25 (company email and wait list; connecting needs a key). Replaced by Knowledge Catalog.
@@ -30,6 +30,53 @@ Running log of all work, decisions and open items. It's the source for progress 
 - [ ] **Deadlines:** O7 log lock (GOV-185; lock between 12-26 and 12-31) and the first Atlassian export (GOV-158), both by 2026-12-31. Training campaign due 2027-02-24 (R-005 expires 01-31: renew or close). Vendor due diligence (R-004) and R-008 page change control by 02-28. Done 11-28: DOC-03, rebuild test, training courses. **12-09:** policy and DOC-04 acknowledgments (blog 950312; GOV-107, GOV-108).
 - [ ] **Register approvals:** 30 rows still `proposed`. On the 12-01 agenda (item 4.3).
 - [ ] **Clean up merged branches** on GitHub (`five-tier-classification`, `governance-council`). The user asked to keep them for now.
+
+---
+
+## 2026-12-07 (night) — GOV-197: portal policy pages and Audit view
+
+**Owner decisions (2026-12-07)**
+1. **Two statuses added** to the fixed list, which grows from 7 to 9: "Partly checked · passing" and "Checked automatically · results not shown here yet". Folding them into the existing statuses would overstate one case and understate the other.
+2. **Tile status:** a statement met by several controls shows the **worst** control's status.
+3. **The POL-03 compliance % and the "list what to fix" queries move to the Audit view.** Policy pages stay code-free.
+
+**Built** (`data-platform/src/ect_platform/portal.py`, private output only, decision P1)
+- **Policies tab (new default):** one page per policy, picked from a list, with its version and a Confluence link.
+  - One tile per numbered statement, background statements included. That's **283 tiles across 15 policies**, matching the 283 statements.
+  - Each tile shows: the policy and statement number, its short title, one status (Failing shows a count), one line on how it's checked, and "Read the full statement in Confluence".
+  - Pointer statements say "Met through POL-xx".
+  - A legend on every page explains all 9 statuses.
+  - No control IDs, check codes or statement wording anywhere on the tab (tested).
+- **Audit view tab:**
+  - all 145 active controls with ID, plain status, model status, owner, nature, frequency, policy statements, tests (type, code, coverage), failing tests with counts, overdue tasks, and last and next evidence dates;
+  - filters by policy, owner and status;
+  - below the table, the POL-03 detailed measures moved from the old first tab: % per statement, with the fix queries behind the info icons.
+- **Explore and Findings tabs:** unchanged.
+- **Data:**
+  - `ccf_control_statements`, `ccf_control_tests`, `dim_controls`, `policy_register`;
+  - the latest day of `fct_control_status` (GOV-196).
+- **Tests:** 4 new portal tests (worst status, statement order with 16a, no codes on policy pages, Audit view contents, manual evidence shown as "Done by people"). `uv run pytest`: 67 passed.
+- **Browser check** (local 127.0.0.1 server): POL-02 shows 20 tiles, the legend has 9 entries, the Audit view lists 145 controls, and the console shows no errors.
+
+**Results (2026-12-07, 283 statements)**
+
+| Status | Statements |
+|---|---|
+| Not tested yet | 92 |
+| Not due yet | 78 |
+| Checked automatically, not shown here yet | 36 |
+| Partly checked, passing | 36 |
+| Failing | 22 |
+| Background | 14 |
+| Passing | 4 |
+| Done by people | 1 |
+
+- POL-07 is all "Not due yet": its tests are the quarterly change sample.
+- POL-08, POL-12 and POL-15 are mostly "Not tested yet": incidents, vendors and recovery have few or no events yet.
+
+**What this teaches:** the same data drives two audiences. Staff and the council see promises in plain words; auditors see controls, codes and evidence. Because both views read one status model, they can't disagree.
+
+**Next:** GOV-198 Home scorecard. Then GOV-193 (requirements, mappings, coverage, CCF-01) and the framework coverage part of the Audit view.
 
 ---
 
