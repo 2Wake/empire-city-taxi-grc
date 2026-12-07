@@ -18,7 +18,7 @@ Running log of all work, decisions and open items. It's the source for progress 
 - [ ] **Access control:** simulated access live (ACC-01–07). The 79 unclassified new columns stay as an audit finding (don't fix). Real role accounts and the daily access check built (2026-11-24); access logs come with Phase 2.
 - [x] **Atlassian (Jira + Confluence):** site, MCP and docs/tickets split all done (2026-11-24).
 - [x] **Policy set (SOC 2 + ISO 27001 + PCI DSS) + policy register:** GOV-1 Done (2026-11-28).
-- [ ] **Common Control Framework (GOV-191), one plan with the portal:** GOV-192 done. GOV-194 done in 3 batches: PR #38 merged, PR #39 (batch 2) and the batch 3 PR open; all 15 policies mapped (283 statements, 145 controls, 52 with no test yet). Recurring tasks GOV-200 to GOV-205 created. Next: GOV-195 → GOV-196 → GOV-197 policy pages (statements only; POL-03 page switches to the catalog there) and GOV-198 Home scorecard → GOV-193 framework catalogs and coverage. Target end of December 2026, then readiness assessment about March 2027.
+- [ ] **Common Control Framework (GOV-191), one plan with the portal:** GOV-192 done. GOV-194 done in 3 batches: PR #38 merged, PR #39 (batch 2) and the batch 3 PR open; all 15 policies mapped (283 statements, 145 controls). GOV-195 (2026-12-07): test-link check added, 126 links, 48 controls with no test (recorded gaps). Framework mappings moved to GOV-193 (owner, option A). Recurring tasks GOV-200 to GOV-205 created. Next: GOV-196 → GOV-197 policy pages (statements only; POL-03 page switches to the catalog there) and GOV-198 Home scorecard → GOV-193 framework catalogs, mappings and coverage. Target end of December 2026, then readiness assessment about March 2027.
 - [ ] **DQ rule ownership:** add `proposed_by` (steward), `approved_by` (owner) and `approval_status` to `dq_rules.csv`. The 23 current rules are hub-drafted proposals awaiting steward and owner sign-off.
 - [ ] **Council roles and responsibilities (federated model):** flesh out each council member's duties, decision rights and time commitment; hub vs. domain (spoke) responsibilities; steward duties including DQ rule authoring.
 - [x] ~~Collate~~: dropped 2026-11-25 (company email and wait list; connecting needs a key). Replaced by Knowledge Catalog.
@@ -30,6 +30,26 @@ Running log of all work, decisions and open items. It's the source for progress 
 - [ ] **Deadlines:** O7 log lock (GOV-185; lock between 12-26 and 12-31) and the first Atlassian export (GOV-158), both by 2026-12-31. Training campaign due 2027-02-24 (R-005 expires 01-31: renew or close). Vendor due diligence (R-004) and R-008 page change control by 02-28. Done 11-28: DOC-03, rebuild test, training courses. **12-09:** policy and DOC-04 acknowledgments (blog 950312; GOV-107, GOV-108).
 - [ ] **Register approvals:** 30 rows still `proposed`. On the 12-01 agenda (item 4.3).
 - [ ] **Clean up merged branches** on GitHub (`five-tier-classification`, `governance-council`). The user asked to keep them for now.
+
+---
+
+## 2026-12-07 — GOV-195: test-link check and gap review; GOV-80 closed; finding F37; budget alert
+
+**Done**
+- **GOV-80 Done** (PR #42 merged as e5ea41f; closing comment 10277).
+- **Finding GOV-210 (F37, Low):** no daily check that every table has every required STD-04 5.1 label with an allowed value. Under GOV-120, label `audit-finding`. Left open for the audit (owner rule).
+- **GOV-195 rescoped (owner, option A).** It had two halves: test links and framework mappings. The mappings need the requirement catalogs (GOV-193), which the 11-30 re-plan moved after the portal work, so GOV-195 couldn't finish. The mappings (`ccf_control_mappings.csv`) moved into GOV-193 (comment 10278); GOV-195 keeps the test links.
+- **Test-link check** (`data-platform/tests/test_ccf_test_links.py`): every row of `ccf_control_tests.csv` must point at a test that exists. dbt rule IDs in the model YAML; CFG and alert IDs in the check code; daily commands actually run by a workflow; dbt models, singular tests and unit tests by name; Jira keys by format only. Eight tests feed it made-up references to prove it rejects them.
+  - **First run: 11 failures, all in the check itself**, not in the data: CFG names start with the ID (`"CFG-01 Project roles…"`), and the watchdog runs as `python3 …/watchdog.py`, not `uv run`. Fixed. Lesson: a new check's first failures are suspects too.
+- **Gap review (owner):** 52 controls had no test. Four were missed links, now added as **partial** coverage through `fct_policy_review_status` (it proves the document exists, is approved and its review is current, not that its content is right): ECT-IR-03 (DOC-10), ECT-BC-01 (DOC-07), ECT-BC-06 (DOC-08), ECT-VN-01 (DOC-03). **126 links; 48 gaps remain**, all honest:
+  - about 20 event-driven manual controls with few or no events yet (incidents, vendor onboarding, deletion requests);
+  - about 12 not operating yet, already findings or exceptions (log lock GOV-185, vendor reviews R-004, training R-005, yearly BC/IR tests, F30);
+  - about 15 with no check built (for example secret scanning, MFA on personal accounts, provider encryption).
+  - ECT-CD-03 (no CVV or PIN) stays a gap: the GOV-183 discovery scan may cover it, unconfirmed.
+- **Budget alert (owner, 2026-12-07):** removed the 10% and 20% thresholds; only $5 (100%) remains. Lineage at about $9 a month still passes $5 every month, so that alert will fire monthly unless the amount is raised (GOV-168 comment 10276).
+- **Corrected:** the 12-01 entry said lineage costs $0.003 a day; it's $0.30 (fixed in place with a note).
+
+**Next:** GOV-196 (coverage and control status models, CCF checks); 12-09 acknowledgment deadline (GOV-107) and the 12-10 follow-up (agenda item 4.5, Option B).
 
 ---
 
@@ -54,10 +74,10 @@ Running log of all work, decisions and open items. It's the source for progress 
   - Both drafts are now pointer files.
   - Links updated in `CLAUDE.md`, the READMEs, the charter, the org structure, `classification-register.md`, `_staging.yml` and `registry.py`.
 - **Council follow-ups created:** GOV-206 (A4, A5), GOV-207 (A2, A6), GOV-208 (A7, A8, A11; High), GOV-209 (A9). **A10 is done:** the owner corrected the `marts` dataset description on 2026-12-01; checked read-only, labels unchanged.
-- **GOV-168 closed:** Data Lineage stays on. The owner measured about $0.003 a day.
+- **GOV-168 closed:** Data Lineage stays on. The owner measured about **$0.30 a day** (about $9 a month). *(Corrected 2026-12-07: this line first said $0.003 a day, a units error; see GOV-168 comment 10242.)*
 
 **Known gaps recorded in the standards (left open for the audit)**
-- No daily check that every table has every required label key with an allowed value (STD-04 5.1). To be raised as a finding.
+- No daily check that every table has every required label key with an allowed value (STD-04 5.1). To be raised as a finding. *(Raised 2026-12-07 as GOV-210, F37.)*
 - Card expiry and cardholder name are still stored, so Secret data is in the platform (GOV-148).
 - The GV-008 under-classified columns, and the free-text categories.
 
