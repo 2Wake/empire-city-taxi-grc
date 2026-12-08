@@ -23,13 +23,32 @@ Running log of all work, decisions and open items. It's the source for progress 
 - [ ] **Council roles and responsibilities (federated model):** flesh out each council member's duties, decision rights and time commitment; hub vs. domain (spoke) responsibilities; steward duties including DQ rule authoring.
 - [x] ~~Collate~~: dropped 2026-11-25 (company email and wait list; connecting needs a key). Replaced by Knowledge Catalog.
 - [ ] **ECT Data & Governance Portal (GOV-179, private):** POL-03 slice built (`uv run ect-portal`). Policy pages now come from the CCF (GOV-197); Home scorecard is GOV-198. Lineage after the GOV-168 cost check; a findings and risks page isn't needed (owner, 2026-11-30).
-- [ ] **Knowledge Catalog (STD-02, DRAFT v0.3):** D1 to D4 decided 12-01 (GV-D-003 to 006). Next: STD-02 v0.4 by 12-08 and e-mail vote by 12-15; CISO's DOC-02 decision by 12-08 (GOV-166); then the import and daily extract (GOV-167) and Looker Studio tables. Lineage cost check on or after 2026-12-02 (GOV-168).
+- [ ] **Knowledge Catalog (STD-02, DRAFT v0.3):** D1 to D4 decided 12-01 (GV-D-003 to 006). Next: STD-02 v0.4 done 12-07 (register v29); e-mail vote by 12-15; CISO's DOC-02 decision by 12-08 (GOV-166); then the import and daily extract (GOV-167) and Looker Studio tables. Lineage cost check on or after 2026-12-02 (GOV-168).
 - [x] **First council meeting, 2026-12-01** [Simulated]: held; minutes on Confluence 1310722 (DRAFT until 2027-01-05); GV-D-001 to 011; issues GV-008 to 010; register updated. Next meeting 2027-01-05.
 - [ ] **Monitoring gaps (R-003, to 2027-01-31):** the Google-side watchdog is live and tested (GOV-170 Done). The daily run starts at 05:17 UTC with backup starts at 08:17 and 11:17 UTC, which skip if today is already refreshed (2026-11-28). GitHub dropped the 11-27 run entirely. If it keeps missing days, consider starting the run from Google's side.
 - [ ] **Recurring checks:** quarterly epics GOV-180 to GOV-184, monthly GOV-187 and GOV-188, annual GOV-189. Add each period's task at its start; due dates sit on the tasks, not the epics.
 - [ ] **Deadlines:** O7 log lock (GOV-185; lock between 12-26 and 12-31) and the first Atlassian export (GOV-158), both by 2026-12-31. Training campaign due 2027-02-24 (R-005 expires 01-31: renew or close). Vendor due diligence (R-004) and R-008 page change control by 02-28. Done 11-28: DOC-03, rebuild test, training courses. **12-09:** policy and DOC-04 acknowledgments (blog 950312; GOV-107, GOV-108).
 - [ ] **Register approvals:** 30 rows still `proposed`. On the 12-01 agenda (item 4.3).
 - [ ] **Clean up merged branches** on GitHub (`five-tier-classification`, `governance-council`). The user asked to keep them for now.
+
+---
+
+## 2026-12-07 (evening) — STD-02 v0.4 (GOV-207, action A2)
+
+- **STD-02 Data Catalog & Metadata Standard revised to DRAFT v0.4** (Confluence 786433, page version 5), on time for the 12-08 due date. The council's 12-01 decisions are built in:
+  - GV-D-003: Option B, the change process and the dataset level;
+  - GV-D-004: the aspect fields, and `Restricted` rows imported as `proposed`;
+  - GV-D-005: only the Data Governance Manager and `ect-catalog` edit, with steward proposals answered within 2 business days, a review in June 2027, and Laurent's dissent noted;
+  - GV-D-006: the three reporting tables;
+  - GV-D-007: the DOC-02 recommendation.
+- Labels now point to STD-04 and tiers to STD-03 (GOV-80 decision 3). Lineage is recorded as kept on at about $0.30 a day.
+- **New in v0.4, not asked for by the council but following from its decisions:**
+  - 7.6 also flags catalog changes made by any account other than the two allowed;
+  - 7a's review pack lists steward proposals answered late.
+
+  Both make GV-D-005 checkable. They're flagged for the e-mail vote.
+- **Policy Register v29:** STD-02 at 0.4, with a change-log entry. The seed row matches (this PR).
+- **Next:** the CISO's DOC-02 decision on Knowledge Catalog (GOV-166, due 12-08), then the council e-mail vote by 12-15 (simulated). The closed `data_category` list (A6) is due 01-05.
 
 ---
 

@@ -1,6 +1,6 @@
 doc_id,title,doc_type,owner_role,approver_roles,status,version,approval_date,next_review_date,jira_key,confluence_page_id
 STD-01,Policy Management Standard,standard,ciso,ciso,approved,2.2,2026-11-24,2027-11-24,GOV-3,327917
-STD-02,Data Catalog & Metadata Standard,standard,cdo,data-governance-council,draft,0.3,,,GOV-166,786433
+STD-02,Data Catalog & Metadata Standard,standard,cdo,data-governance-council,draft,0.4,,,GOV-166,786433
 STD-03,Data Classification Standard,standard,cdo,cdo,approved,1.0,2026-12-01,2027-12-01,GOV-80,1343491
 STD-04,Labeling Standard,standard,cdo,cdo,approved,1.0,2026-12-01,2027-12-01,GOV-80,1310738
 DOC-01,PCI DSS Scope & Cardholder Data Flow,supporting_document,ciso,ciso,approved,2.0,2026-11-25,2027-11-25,GOV-2,425996
