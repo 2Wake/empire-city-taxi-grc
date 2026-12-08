@@ -23,13 +23,39 @@ Running log of all work, decisions and open items. It's the source for progress 
 - [ ] **Council roles and responsibilities (federated model):** flesh out each council member's duties, decision rights and time commitment; hub vs. domain (spoke) responsibilities; steward duties including DQ rule authoring.
 - [x] ~~Collate~~: dropped 2026-11-25 (company email and wait list; connecting needs a key). Replaced by Knowledge Catalog.
 - [ ] **ECT Data & Governance Portal (GOV-179, private):** POL-03 slice built (`uv run ect-portal`). Policy pages now come from the CCF (GOV-197); Home scorecard is GOV-198. Lineage after the GOV-168 cost check; a findings and risks page isn't needed (owner, 2026-11-30).
-- [ ] **Knowledge Catalog (STD-02, DRAFT v0.3):** D1 to D4 decided 12-01 (GV-D-003 to 006). Next: STD-02 v0.4 done 12-07 (register v29); e-mail vote by 12-15; CISO's DOC-02 decision by 12-08 (GOV-166); then the import and daily extract (GOV-167) and Looker Studio tables. Lineage cost check on or after 2026-12-02 (GOV-168).
+- [ ] **Knowledge Catalog (STD-02, DRAFT v0.3):** D1 to D4 decided 12-01 (GV-D-003 to 006). Next: STD-02 v0.4 done 12-07 (register v29); e-mail vote by 12-15; CISO's DOC-02 decision done 12-08 (DOC-02 v2.1, register v30); then the import and daily extract (GOV-167) and Looker Studio tables. Lineage cost check on or after 2026-12-02 (GOV-168).
 - [x] **First council meeting, 2026-12-01** [Simulated]: held; minutes on Confluence 1310722 (DRAFT until 2027-01-05); GV-D-001 to 011; issues GV-008 to 010; register updated. Next meeting 2027-01-05.
 - [ ] **Monitoring gaps (R-003, to 2027-01-31):** the Google-side watchdog is live and tested (GOV-170 Done). The daily run starts at 05:17 UTC with backup starts at 08:17 and 11:17 UTC, which skip if today is already refreshed (2026-11-28). GitHub dropped the 11-27 run entirely. If it keeps missing days, consider starting the run from Google's side.
 - [ ] **Recurring checks:** quarterly epics GOV-180 to GOV-184, monthly GOV-187 and GOV-188, annual GOV-189. Add each period's task at its start; due dates sit on the tasks, not the epics.
 - [ ] **Deadlines:** O7 log lock (GOV-185; lock between 12-26 and 12-31) and the first Atlassian export (GOV-158), both by 2026-12-31. Training campaign due 2027-02-24 (R-005 expires 01-31: renew or close). Vendor due diligence (R-004) and R-008 page change control by 02-28. Done 11-28: DOC-03, rebuild test, training courses. **12-09:** policy and DOC-04 acknowledgments (blog 950312; GOV-107, GOV-108).
 - [ ] **Register approvals:** 30 rows still `proposed`. On the 12-01 agenda (item 4.3).
 - [ ] **Clean up merged branches** on GitHub (`five-tier-classification`, `governance-council`). The user asked to keep them for now.
+
+---
+
+## 2026-12-08 — GOV-166: Knowledge Catalog added to DOC-02 (v2.1)
+
+**Decision** (Victor Hale, CISO, *[Simulated]*; the owner approved the draft as written on 2026-12-08)
+- **DOC-02 Approved Tools List v2.1**, a minor revision: a tool added and an unused one removed, with no existing tier changed. The approval date is 2026-12-08, the next review stays 2027-11-25, and no staff acknowledgment is needed.
+- **Added:** Google Cloud: Knowledge Catalog at **Internal (metadata only)**, with five conditions:
+  1. metadata only, never data values;
+  2. no profiling or data-quality scans without CISO approval and a cost check (STD-02 5.5); Data Lineage stays on (12-01 cost decision);
+  3. write access only for the Data Governance Manager and `ect-catalog` (STD-02 7.4, GV-D-005);
+  4. same vendor and contract as BigQuery, so no new vendor; the Google Cloud vendor check is still pending (POL-12; R-004, GOV-178);
+  5. changes audited in Cloud Audit Logs (400 days). **Known gap:** the daily unapproved-change check (STD-02 7.6) arrives with GOV-167.
+- **Removed:** Collate. It was never connected, and was dropped 2026-11-25 (company email, wait list, and a service-account key that POL-02 st. 14 bans).
+
+**Done**
+- Confluence DOC-02 is page version 6.
+- Policy Register v30: the DOC-02 row and a change-log entry.
+- The seed row matches (this PR).
+- The CISO decision is a GOV-166 comment.
+- Announcement blog post 2326556 (STD-01 s11; no acknowledgment for a minor revision).
+- GOV-166 closed.
+
+**What this teaches:** when a new tool comes from a vendor you already use, the CISO's question isn't "is the vendor trustworthy?" (the vendor check covers that). It's "what data will this tool hold, and what stops it holding more?"
+
+**Next:** the STD-02 council e-mail vote *[Simulated]* by 12-15.
 
 ---
 
