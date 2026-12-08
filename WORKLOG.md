@@ -33,6 +33,41 @@ Running log of all work, decisions and open items. It's the source for progress 
 
 ---
 
+## 2026-12-08 (night) — GOV-167: Knowledge Catalog import, built (not run)
+
+**Owner decisions (2026-12-08)**
+- **Portal on hold.** The owner doesn't like how it looks. GOV-198 waits until the owner says what to change.
+- **The aspect type and glossary are created by code,** not by hand in the console. They're defined in the repo and reviewed in the PR, so a rebuild is one run, and the council's field list is checked in a test.
+
+**Read-only checks first**
+- `ect-catalog`: Dataplex Catalog Editor and BigQuery Metadata Viewer, no keys, and the GitHub sign-in grant is correct. Both 11-25 fixes were made.
+- The catalog is empty: no aspect types, glossaries or entry groups.
+- A lookup with the maintainer's own sign-in (read only): all **52 tables** have catalog entries and all **551 register rows** match a real column.
+
+**Built** (`data-platform/src/ect_platform/catalog.py`, command `ect-catalog`)
+- **`plan`:** offline. 551 rows, of which 513 are approved and 38 proposed (the 36 acknowledgment-table rows, plus the 2 "Restricted" ledger `amount` rows, imported as proposed with the old value kept in `rationale` under GV-D-004).
+- **`setup`:** creates the `ect-governance` aspect type (the 11 fields of STD-02 section 6, in the global location) and the ECT Business Glossary (19 terms). Safe to run twice.
+- **`probe`:** writes one column (`marts.dim_campaigns.campaign_id`) using catalog permissions only, and reads it back. If it's refused, nothing else is tried; any wider access is the owner's call.
+- **`import`:** checks every table and column first and writes nothing if any don't match, then writes one request per table.
+- **`verify`:** reads everything back and compares it with the register.
+- **No field is marked required** in the aspect type. A missing value must surface as a daily-check finding, not make the import fail and hide the row.
+- **Workflow `catalog.yml`:** manual only, runs as `ect-catalog`, and saves each result to `catalog-runs/` on the records branch.
+- **Setup guide part N:** one GitHub variable for the owner (`GCP_CATALOG_SERVICE_ACCOUNT`).
+- **New dependency** `google-cloud-dataplex` 2.22.0 (plus `grpc-google-iam-v1`). The build-tools manifest is updated.
+- **Tests:** 9 new; 78 pass.
+
+**Known gaps and findings (recorded, not fixed)**
+- **Glossary terms aren't linked to columns yet.** No agreed term-to-column mapping exists. Needed for `fct_glossary_term_usage`.
+- **Some glossary descriptions predate POL-03 v2.0,** for example "Cardholder Data" still lists the card number. Imported as agreed; for the stewards to review.
+- **The new workflow's actions are pinned by version tag, not commit,** the same as the existing workflows (F14 / CFG-08, open).
+
+**Next**
+1. The owner adds the variable and merges.
+2. Runs, in order: `setup`, `probe`, `import`, `verify`.
+3. Then PR 2: the daily extract into BigQuery (needs Dataplex Catalog Viewer for `ect-pipeline`, an owner UI step, and a config-check update), the three reporting tables, the STD-02 7.6 checks, and moving the CLS checks from the register to the extract. Then the register is frozen.
+
+---
+
 ## 2026-12-08 (later) — GOV-207: STD-02 approved at v1.0 by council e-mail vote
 
 **Owner decision (2026-12-08):** the simulated vote outcome is 8 for, 0 against, 1 abstention (the recommended option).

@@ -14,7 +14,7 @@ if git fetch -q origin records 2>/dev/null; then
 else
   git worktree add -q --orphan -b records "$R"
 fi
-for d in run-records config-checks; do
+for d in run-records config-checks catalog-runs; do
   if compgen -G "data-platform/$d/*.md" >/dev/null; then
     mkdir -p "$R/data-platform/$d"
     cp data-platform/"$d"/*.md "$R/data-platform/$d/"

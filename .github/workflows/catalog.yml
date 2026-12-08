@@ -1,0 +1,50 @@
+name: Knowledge Catalog (manual)
+
+# One-time import of column classifications and the glossary into Knowledge Catalog (GOV-167; STD-02 v1.0).
+# Started by hand only (Actions > Knowledge Catalog (manual) > Run workflow). Never scheduled.
+# Runs as ect-catalog: catalog roles only, can't read table data (STD-02 7.4, GV-D-005; DOC-02 v2.1).
+# Order: setup, then probe (one column), then import, then verify. Each run's result is saved as evidence
+# on the records branch (catalog-runs/). Setup: data-platform/docs/github-actions-setup.md, part N.
+on:
+  workflow_dispatch:
+    inputs:
+      command:
+        description: "What to run"
+        required: true
+        type: choice
+        options: [plan, setup, probe, import, verify]
+
+permissions:
+  contents: write     # to save the result on the records branch
+  id-token: write     # keyless sign-in
+
+concurrency:
+  group: catalog
+  cancel-in-progress: false
+
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: data-platform
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sign in as ect-catalog (keyless)
+        if: ${{ inputs.command != 'plan' }}
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_CATALOG_SERVICE_ACCOUNT }}
+      - uses: astral-sh/setup-uv@v6
+      - name: Install
+        run: uv sync --frozen
+      - name: Run ${{ inputs.command }}
+        id: run
+        run: |
+          set -o pipefail
+          uv run ect-catalog "${{ inputs.command }}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Save the result (records branch)
+        if: ${{ always() && inputs.command != 'plan' }}
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/save-records.sh" "Catalog ${{ inputs.command }} $(date -u +%F)"
