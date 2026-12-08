@@ -33,6 +33,19 @@ Running log of all work, decisions and open items. It's the source for progress 
 
 ---
 
+## 2026-12-08 (night, later) — GOV-167: first runs, and a bug in the probe
+
+- **`setup` worked** (15:00, as `ect-catalog`): the `ect-governance` aspect type was created with 11 fields, along with the ECT Business Glossary and its 19 terms. The record is on the `records` branch (`catalog-runs/2026-12-08_1500_setup.md`).
+- **`probe` failed with my bug, not a permission problem** (15:06): `TypeError: update_entry() got an unexpected keyword argument 'aspect_keys'`. The library only takes `aspect_keys` inside an `UpdateEntryRequest`. The error came before any call to Google, so **nothing was written**, and the permission question is still open.
+- **Why the tests missed it:** they checked what would be written, but never the call itself. The cloud calls were only exercised in the cloud.
+- **Fixes (this PR):**
+  - the request object;
+  - a test that checks each call against the real library's signature (it fails on the old code);
+  - a crash is now written to the run record before the run fails. The failed probe left no evidence on the `records` branch, because the crash came before the record was saved.
+- **Next:** merge, then run `probe` again.
+
+---
+
 ## 2026-12-08 (night) — GOV-167: Knowledge Catalog import, built (not run)
 
 **Owner decisions (2026-12-08)**

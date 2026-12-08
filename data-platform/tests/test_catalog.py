@@ -65,3 +65,37 @@ def test_aspect_type_definition_builds():
     assert [f.index for f in t.record_fields] == list(range(1, 12))
     cls = t.record_fields[0]
     assert [v.name for v in cls.enum_values] == c.TIERS
+
+
+class _CheckedClient:
+    """Stands in for a Google client: every call is checked against the real method's signature and recorded."""
+    def __init__(self, real_cls, answers=None):
+        self.real, self.calls, self.answers = real_cls, [], answers or {}
+
+    def __getattr__(self, name):
+        import inspect
+        sig = inspect.signature(getattr(self.real, name))
+
+        def call(*args, **kwargs):
+            sig.bind(None, *args, **kwargs)          # raises TypeError on an argument the library doesn't take
+            self.calls.append((name, kwargs))
+            return self.answers.get(name)
+        return call
+
+
+def test_write_table_sends_aspect_keys_inside_the_request():
+    from google.cloud import dataplex_v1 as dp
+    cat = _CheckedClient(dp.CatalogServiceClient)
+    c._write_table(dp, cat, "marts", "dim_campaigns", {"campaign_id": {"classification": "Internal"}})
+    (name, kw), = cat.calls
+    req = kw["request"]
+    assert name == "update_entry" and list(req.aspect_keys) == [c.aspect_key("campaign_id")]
+    assert list(req.update_mask.paths) == ["aspects"] and c.aspect_key("campaign_id") in req.entry.aspects
+
+
+def test_a_crash_is_recorded_and_fails_the_run(tmp_path, monkeypatch):
+    monkeypatch.setattr(c, "RUNS_DIR", tmp_path)
+    monkeypatch.setitem(c.COMMANDS, "probe", lambda log: 1 / 0)
+    assert c.main(["probe"]) == 1
+    (record,) = tmp_path.iterdir()
+    assert "Stopped by an error:** ZeroDivisionError" in record.read_text()

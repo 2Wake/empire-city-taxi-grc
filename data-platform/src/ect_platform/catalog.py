@@ -216,8 +216,9 @@ def _write_table(dp, cat, layer, table, columns: dict) -> None:
     entry = dp.Entry(name=entry_name(layer, table),
                      aspects={aspect_key(c): dp.Aspect(aspect_type=ASPECT_KEY, data=_struct(d))
                               for c, d in columns.items()})
-    cat.update_entry(entry=entry, update_mask={"paths": ["aspects"]},
-                     aspect_keys=[aspect_key(c) for c in columns])
+    # aspect_keys only exists on the request object, not as a direct argument (first probe, 2026-12-08).
+    cat.update_entry(request=dp.UpdateEntryRequest(
+        entry=entry, update_mask={"paths": ["aspects"]}, aspect_keys=[aspect_key(c) for c in columns]))
 
 
 def _schema_columns(dp, cat, layer, table) -> set[str] | None:
@@ -344,7 +345,11 @@ def main(argv=None) -> int:
 
     now = datetime.now(NY)
     log(f"# Catalog {args.command}: {now:%Y-%m-%d %H:%M} New York\n")
-    ok = COMMANDS[args.command](log)
+    try:
+        ok = COMMANDS[args.command](log)
+    except Exception as e:  # a crash is still evidence: record it, then fail the run
+        log(f"- **Stopped by an error:** {type(e).__name__}: {e}")
+        ok = False
     log(f"\n**Result: {'OK' if ok else 'NOT OK'}**")
     if args.command != "plan":
         RUNS_DIR.mkdir(exist_ok=True)
