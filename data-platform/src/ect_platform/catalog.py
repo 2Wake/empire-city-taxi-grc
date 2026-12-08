@@ -5,9 +5,12 @@
     uv run ect-catalog probe     # one-column test: can ect-catalog write a column aspect?
     uv run ect-catalog import    # write all register rows; checks every table and column first
     uv run ect-catalog verify    # read every aspect back and compare with the register
+    uv run ect-catalog extract   # daily: copy the catalog into raw.catalog_* (STD-02 section 8; ect-pipeline)
 
 STD-02 section 7 (council decision GV-D-003): after this import, Knowledge Catalog is the official copy of
 column classifications and glossary terms. The repository register becomes a starting record, not a source.
+The import ran on 2026-12-08 (551 columns, verified). `import` now refuses to run while the catalog holds any
+ect-governance aspect, so it can never overwrite approved catalog edits with the frozen register.
 
 Runs from GitHub Actions as `ect-catalog` (catalog.yml, started by hand), which has catalog roles only and
 can't read table data. Locally, `plan` needs nothing; the other commands use your own gcloud sign-in.
@@ -256,13 +259,19 @@ def probe(log) -> bool:
 
 
 def _read_aspects(dp, cat, layer, table) -> dict:
+    return {col: data for col, (data, _) in _read_aspects_full(dp, cat, layer, table).items()}
+
+
+def _read_aspects_full(dp, cat, layer, table) -> dict:
+    """{column: (aspect data, last update time)} for the ect-governance aspects on one table."""
     e = cat.lookup_entry(request=dp.LookupEntryRequest(
         name=f"projects/{GCP_PROJECT}/locations/{ENTRY_LOCATION}", entry=entry_name(layer, table),
         view=dp.EntryView.CUSTOM, aspect_types=[f"projects/{GCP_PROJECT}/locations/{ASPECT_LOCATION}/aspectTypes/{ASPECT_TYPE_ID}"]))
     out = {}
     for key, aspect in e.aspects.items():
         if "@Schema." in key and ASPECT_TYPE_ID in key:
-            out[key.split("@Schema.", 1)[1]] = {k: v for k, v in dict(aspect.data).items()}
+            updated = aspect.update_time.isoformat() if aspect.update_time else None
+            out[key.split("@Schema.", 1)[1]] = ({k: v for k, v in dict(aspect.data).items()}, updated)
     return out
 
 
@@ -270,6 +279,12 @@ def run_import(log) -> bool:
     """All or nothing at the check stage: every table and column must exist before anything is written."""
     dp, cat, _ = _clients()
     p = plan(read_register())
+    already = [f"{l}.{t}" for (l, t) in sorted(p["tables"]) if _read_aspects(dp, cat, l, t)]
+    if already:
+        log(f"**Refused:** the catalog already holds classifications on {len(already)} tables. Since the "
+            "2026-12-08 import the catalog is the official copy (STD-02 7.1), and importing again would "
+            "overwrite approved catalog edits with the frozen register. Changes are made in the catalog.")
+        return False
     problems = []
     for (layer, table), cols in sorted(p["tables"].items()):
         have = _schema_columns(dp, cat, layer, table)
@@ -330,7 +345,104 @@ def show_plan(log) -> bool:
     return True
 
 
-COMMANDS = {"plan": show_plan, "setup": setup, "probe": probe, "import": run_import, "verify": verify}
+# --- Daily extract (STD-02 section 8): the catalog copied into BigQuery so it can be checked and reported ----
+
+EXTRACT_DATASETS = ["raw", "staging", "marts"]
+COLUMN_TABLE = "catalog_column_metadata"
+TERM_TABLE = "catalog_glossary_terms"
+EXTRACT_SCHEMA = {
+    COLUMN_TABLE: [("extract_date", "DATE"), ("extracted_at", "TIMESTAMP"), ("layer", "STRING"),
+                   ("table_name", "STRING"), ("column_name", "STRING")]
+                  + [(f, "STRING") for f in FIELD_NAMES] + [("aspect_updated_at", "TIMESTAMP")],
+    TERM_TABLE: [("extract_date", "DATE"), ("extracted_at", "TIMESTAMP"), ("term_id", "STRING"),
+                 ("display_name", "STRING"), ("description", "STRING"), ("term_updated_at", "TIMESTAMP")],
+}
+EXTRACT_DESCRIPTION = {
+    COLUMN_TABLE: "Daily copy of the ect-governance column aspects in Knowledge Catalog (STD-02 section 8; "
+                  "GOV-167). One row per classified column per day. The catalog is the official copy; "
+                  "this is an extract and is never edited.",
+    TERM_TABLE: "Daily copy of the ECT Business Glossary terms in Knowledge Catalog (STD-02 section 8; GOV-167).",
+}
+
+
+def column_rows(day, extracted_at: str, layer: str, table: str, aspects: dict) -> list[dict]:
+    """Rows for raw.catalog_column_metadata from one table's aspects ({column: (data, updated)})."""
+    out = []
+    for col, (data, updated) in sorted(aspects.items()):
+        row = {"extract_date": day.isoformat(), "extracted_at": extracted_at, "layer": layer,
+               "table_name": table, "column_name": col, "aspect_updated_at": updated}
+        row.update({f: (str(data[f]) if data.get(f) not in (None, "") else None) for f in FIELD_NAMES})
+        out.append(row)
+    return out
+
+
+def term_rows(day, extracted_at: str, terms) -> list[dict]:
+    return [{"extract_date": day.isoformat(), "extracted_at": extracted_at, "term_id": t.name.rsplit("/", 1)[-1],
+             "display_name": t.display_name, "description": t.description,
+             "term_updated_at": t.update_time.isoformat() if t.update_time else None} for t in terms]
+
+
+def _extract_table(bigquery, client, name):
+    from google.api_core.exceptions import NotFound
+    from .registry import _labels
+    table_id = f"{GCP_PROJECT}.raw.{name}"
+    try:
+        return client.get_table(table_id)
+    except NotFound:
+        t = bigquery.Table(table_id, schema=[bigquery.SchemaField(n, ty) for n, ty in EXTRACT_SCHEMA[name]])
+        t.description = EXTRACT_DESCRIPTION[name]
+        t.labels = _labels("governance", "internal", "dataplex", pii=False, retention="indefinite", origin="observed")
+        t.time_partitioning = bigquery.TimePartitioning(type_=bigquery.TimePartitioningType.DAY, field="extract_date")
+        return client.create_table(t)
+
+
+def _load(bigquery, client, name, day, rows):
+    config = bigquery.LoadJobConfig(
+        schema=[bigquery.SchemaField(n, ty) for n, ty in EXTRACT_SCHEMA[name]],
+        write_disposition=bigquery.WriteDisposition.WRITE_TRUNCATE, labels={"component": "ect-catalog"})
+    target = f"{GCP_PROJECT}.raw.{name}${day:%Y%m%d}"   # replaces today's partition only
+    client.load_table_from_json(rows, target, job_config=config).result(timeout=300)
+
+
+def extract(log) -> bool:
+    """All or nothing per table: if any table can't be read, today's column copy isn't written, so the
+    checks never run on a partial catalog (they keep the last full copy and CAT-03 reports it as stale)."""
+    from google.api_core import exceptions as gx
+    from google.cloud import bigquery
+    client = bigquery.Client(project=GCP_PROJECT)
+    for name in EXTRACT_SCHEMA:
+        _extract_table(bigquery, client, name)
+    dp, cat, glo = _clients()
+    now = datetime.now(NY)
+    day, stamp = now.date(), now.isoformat()
+    rows, refused, tables = [], [], 0
+    for ds in EXTRACT_DATASETS:
+        for t in client.list_tables(f"{GCP_PROJECT}.{ds}"):
+            tables += 1
+            try:
+                rows += column_rows(day, stamp, ds, t.table_id, _read_aspects_full(dp, cat, ds, t.table_id))
+            except gx.GoogleAPICallError as e:
+                refused.append(f"{ds}.{t.table_id}: {e.message}")
+    ok = not refused
+    if refused:
+        log(f"- **Columns: not written today.** {len(refused)} of {tables} tables couldn't be read:")
+        log("".join(f"\n  - {x}" for x in refused[:10]))
+    else:
+        _load(bigquery, client, COLUMN_TABLE, day, rows)
+        log(f"- Columns: {len(rows)} classified columns on {tables} tables written to `raw.{COLUMN_TABLE}`.")
+    gname = f"projects/{GCP_PROJECT}/locations/{GLOSSARY_LOCATION}/glossaries/{GLOSSARY_ID}"
+    try:
+        terms = term_rows(day, stamp, glo.list_glossary_terms(request=dp.ListGlossaryTermsRequest(parent=gname)))
+        _load(bigquery, client, TERM_TABLE, day, terms)
+        log(f"- Glossary: {len(terms)} terms written to `raw.{TERM_TABLE}`.")
+    except gx.GoogleAPICallError as e:
+        ok = False
+        log(f"- **Glossary: not written today:** {e.message}")
+    return ok
+
+
+COMMANDS = {"plan": show_plan, "setup": setup, "probe": probe, "import": run_import, "verify": verify,
+            "extract": extract}
 
 
 def main(argv=None) -> int:

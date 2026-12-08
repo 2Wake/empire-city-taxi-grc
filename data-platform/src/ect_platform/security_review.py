@@ -52,6 +52,10 @@ FIXED_IDENTITIES = {
 # (the repository and owner IDs GitHub adds are optional in the pattern).
 WORKFLOW_SUBJECT = re.compile(r"^repo:2Wake(@\d+)?/empire-city-taxi-grc(@\d+)?:ref:refs/heads/main$")
 GUARDED_ACCOUNTS = {f"ect-pipeline{SA_DOMAIN}", f"ect-monitor{SA_DOMAIN}"}
+# STD-02 7.4 (GV-D-005): only the Data Governance Manager (the maintainer acts as that role) and ect-catalog
+# may change the catalog. Writes are Admin Activity entries from dataplex.googleapis.com.
+CATALOG_EDITORS = {"ect-catalog", "maintainer"}
+CATALOG_WRITE = re.compile(r"(CatalogService|BusinessGlossaryService)\.(Create|Update|Delete|Modify)", re.I)
 LEGACY_METHOD = re.compile(r"^[a-z]+service\.[a-z]+$")  # BigQuery's older duplicate audit format
 
 ALERTS = {
@@ -61,6 +65,7 @@ ALERTS = {
     "LOGGING_CHANGED": ("Logging changed: routing, exclusions, bucket retention or Data Access settings", "SEV2"),
     "ACCESS_DENIALS": ("5 or more access denials for one identity within 1 hour", "SEV3"),
     "PIPELINE_SIGNIN": ("Pipeline or log-reader identity signed in from anywhere but the repository's workflow", "SEV2"),
+    "CATALOG_CHANGED": ("Knowledge Catalog changed by an account other than the two allowed (STD-02 7.4 and 7.6)", "SEV3"),
     "ACC_FINDING": ("Daily access check finding, new or increased (ACC-01 to ACC-10)", "As POL-02 sets"),
 }
 
@@ -155,7 +160,7 @@ def _group(rows):
 # ---------- checks (pure functions over log entries, so they can be tested) ----------
 
 def check_admin(entries: list[dict], ids: dict) -> list[dict]:
-    """Admin Activity: IAM changes, service account keys, logging changes."""
+    """Admin Activity: IAM changes, service account keys, logging changes, catalog changes by others."""
     rows = []
     for e in entries:
         p = e.get("protoPayload", {})
@@ -176,6 +181,9 @@ def check_admin(entries: list[dict], ids: dict) -> list[dict]:
             changes = _binding_changes(p, ids)
             rows.append(("IAM_CHANGED", who, f"{method.split('.')[-1]} on {_short(resource)}"
                          + (f": {changes}" if changes else ""), ts))
+        elif service == "dataplex.googleapis.com" and CATALOG_WRITE.search(method):
+            if who not in CATALOG_EDITORS:
+                rows.append(("CATALOG_CHANGED", who, method.split(".")[-1], ts))
         elif m.endswith("datasetservice.updatedataset"):
             rows.append(("IAM_CHANGED", who, f"dataset settings or permissions updated on {_short(resource)}", ts))
     return _group(rows)

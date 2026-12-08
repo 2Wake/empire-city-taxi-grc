@@ -183,3 +183,20 @@ models:
     columns:
       - name: defect_id
         data_tests: [unique, not_null]
+  - name: stg_catalog_column_metadata
+    description: >
+      Knowledge Catalog column classifications (the ect-governance aspect), one row per classified column
+      per daily extract (GOV-167). The catalog is the official copy (STD-02 7.1); this extract is never edited.
+    config: {labels: {domain: governance, layer: staging, data_owner: data-governance-manager, data_steward: data-governance-manager, classification: internal, source_system: dataplex, data_origin: observed, contains_pii: "false", pci_scope: "false", retention: indefinite}}
+    columns:
+      - name: classification
+        data_tests:
+          - accepted_values:
+              arguments: {values: [Secret, Confidential, Sensitive, Internal, Public]}
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments: {values: [proposed, approved]}
+  - name: stg_catalog_glossary_terms
+    description: ECT Business Glossary terms in Knowledge Catalog, one row per term per daily extract (GOV-167).
+    config: {labels: {domain: governance, layer: staging, data_owner: data-governance-manager, data_steward: data-governance-manager, classification: internal, source_system: dataplex, data_origin: observed, contains_pii: "false", pci_scope: "false", retention: indefinite}}

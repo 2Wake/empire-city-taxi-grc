@@ -33,6 +33,50 @@ Running log of all work, decisions and open items. It's the source for progress 
 
 ---
 
+## 2026-12-08 (night, late) — GOV-167: import done; PR 2 the daily extract and catalog checks
+
+**Import (all runs as `ect-catalog`, manual workflow; records on the `records` branch, `catalog-runs/`)**
+- **setup 15:00, OK:** the aspect type, the glossary and 19 terms created.
+- **probe 15:14, OK:** writing a column aspect needs **catalog permissions only**. GOV-167 blocker 3 is answered, and no access was widened.
+- **import 15:15, OK:** 551 aspects on 52 tables. The 2 "Restricted" rows went in as proposed (GV-D-004).
+- **verify 15:18, OK:** 551 matching, 0 missing, 0 different.
+- **Independent spot check** (maintainer sign-in, read-only): matches. Findings were carried over unfixed, for example `cardholder_name` is still Sensitive (GV-008).
+- **The audit log shows exactly what happened:** 53 `UpdateEntry` calls (1 probe + 52 tables), 19 `CreateGlossaryTerm`, the aspect type and the glossary, all by `ect-catalog`.
+- **From 2026-12-08, Knowledge Catalog is the official copy** (STD-02 7.1). The register CSV is frozen.
+
+**PR 2 (owner: "Build PR 2")**
+- **Rollout choice:** the CLS checks keep reading the register for now. They move to the catalog extract in a small follow-up PR, once a real daily extract exists and findings before and after are compared on real data. The extract step never fails the daily run: a failed dbt step would skip the acknowledgment summary on deadline day (12-09).
+- **`ect-catalog extract`** (daily, as `ect-pipeline`, before dbt):
+  - copies the ect-governance aspects of every table in raw, staging and marts into `raw.catalog_column_metadata`, and the glossary into `raw.catalog_glossary_terms` (partitioned by `extract_date`, STD-04 labels, `source_system: dataplex`);
+  - all or nothing for columns: if any table can't be read, today's copy isn't written, and CAT-03 reports a stale copy.
+- **Least privilege:** `ect-pipeline` gets **no new role yet.** Google's lookup uses the source system's (BigQuery's) permissions, which the pipeline already has. The first run proves it or shows the refusal. The glossary is the part most likely to need Dataplex Catalog Viewer (an owner decision; setup guide N3).
+- **dbt:**
+  - `stg_catalog_column_metadata`, `stg_catalog_glossary_terms`;
+  - the three council-approved tables (GV-D-006): `fct_catalog_column_metadata`, `fct_catalog_coverage_daily`, `fct_glossary_term_usage` (every count 0 until terms are linked);
+  - `fct_catalog_findings`, with warnings for **CAT-01** (Secret or Confidential change with no change_ref), **CAT-02** (approved without approver or date) and **CAT-03** (extract not from today);
+  - a singular test for one row per column per day.
+- **Security review:** the new alert **CATALOG_CHANGED** fires on a catalog write by anyone other than `ect-catalog` or the maintainer (acting as Data Governance Manager). This is the third STD-02 7.6 check. It uses the audit logs that `ect-monitor` already reads, so the pipeline never reads logs.
+- **Freeze:**
+  - `import` refuses while the catalog holds classifications;
+  - a test fails if the register CSV changes (sha256 pinned at the import).
+- **Checks before the PR:**
+  - 85 tests pass;
+  - the extract's read half was run with the maintainer's sign-in (read-only): 87 tables, 551 rows, 19 terms;
+  - the compiled marts were run against those real rows inline, with a simulated next day containing two planted changes. CAT-01 and CAT-02 caught both, and CAT-03 stayed quiet. Coverage reads 549 of 925 columns classified (59%).
+
+**Found (recorded, not fixed)**
+- **The new tables' own columns** (about 70) will show as CLS-01 "not classified" until the Data Governance Manager classifies them in the catalog. This is the first real test of the new change process. There's no tool for catalog edits yet besides the console.
+- **`ect-catalog` sign-ins aren't guarded.** The PIPELINE_SIGNIN alert covers `ect-pipeline` and `ect-monitor` only, though `ect-catalog` can now change the official copy.
+- **POL-09 Appendix A** doesn't list the new CATALOG_CHANGED alert (STD-02 7.6 requires it).
+- **The audit log shows the console calling `ApprovalWorkflowService`.** Knowledge Catalog may have a built-in approval feature, while STD-02 7.6 assumes it has none. To investigate before the June 2027 review.
+
+**Next**
+1. Merge.
+2. Check the first extract in tomorrow's run.
+3. The follow-up PR moves the CLS checks to the extract.
+
+---
+
 ## 2026-12-08 (night, later) — GOV-167: first runs, and a bug in the probe
 
 - **`setup` worked** (15:00, as `ect-catalog`): the `ect-governance` aspect type was created with 11 fields, along with the ECT Business Glossary and its 19 terms. The record is on the `records` branch (`catalog-runs/2026-12-08_1500_setup.md`).

@@ -312,6 +312,40 @@ models:
           name: ccf_04_manual_evidence_overdue
           arguments: {rule_id: CCF-04}
           config: {severity: warn, meta: {rule_id: CCF-04, dimension: Control framework, origin: observed}}
+  - name: fct_catalog_column_metadata
+    description: >
+      STD-02 8.4 (GV-D-006): one row per classified column per day from the Knowledge Catalog extract, so
+      the monthly catalog review (STD-02 7a) can list what changed between days. GOV-167.
+    config: {labels: {domain: governance, layer: marts, data_owner: data-governance-manager, data_steward: data-governance-manager, classification: internal, source_system: dataplex, data_origin: observed, contains_pii: "false", pci_scope: "false", retention: indefinite}}
+  - name: fct_catalog_coverage_daily
+    description: >
+      STD-02 8.4 (GV-D-006): the share of columns classified, approved and owned, by layer and domain, each
+      day. Columns come from BigQuery itself, so a column the catalog doesn't know lowers coverage. GOV-167.
+    config: {labels: {domain: governance, layer: marts, data_owner: data-governance-manager, data_steward: data-governance-manager, classification: internal, source_system: dataplex, data_origin: observed, contains_pii: "false", pci_scope: "false", retention: indefinite}}
+  - name: fct_glossary_term_usage
+    description: >
+      STD-02 8.4 (GV-D-006): the columns linked to each glossary term. No term-to-column mapping has been
+      agreed yet (GOV-167 open item), so every count is 0 until terms are linked in the catalog.
+    config: {labels: {domain: governance, layer: marts, data_owner: data-governance-manager, data_steward: data-governance-manager, classification: internal, source_system: dataplex, data_origin: observed, contains_pii: "false", pci_scope: "false", retention: indefinite}}
+  - name: fct_catalog_findings
+    description: >
+      STD-02 7.6 compensating checks on the catalog extract (GOV-167): CAT-01 Secret or Confidential change
+      with no change_ref, CAT-02 approved without approver or date, CAT-03 catalog extract not from today.
+      The third 7.6 check (a change by another account) is in the daily security review (CATALOG_CHANGED).
+    config: {labels: {domain: governance, layer: marts, data_owner: data-governance-manager, data_steward: data-governance-manager, classification: internal, source_system: dataplex, data_origin: observed, contains_pii: "false", pci_scope: "false", retention: indefinite}}
+    data_tests:
+      - rule_has_no_findings:
+          name: cat_01_restricted_change_without_change_ref
+          arguments: {rule_id: CAT-01}
+          config: {severity: warn, meta: {rule_id: CAT-01, dimension: Catalog, origin: observed}}
+      - rule_has_no_findings:
+          name: cat_02_approved_without_approver
+          arguments: {rule_id: CAT-02}
+          config: {severity: warn, meta: {rule_id: CAT-02, dimension: Catalog, origin: observed}}
+      - rule_has_no_findings:
+          name: cat_03_catalog_extract_not_current
+          arguments: {rule_id: CAT-03}
+          config: {severity: warn, meta: {rule_id: CAT-03, dimension: Catalog, origin: observed}}
   - name: fct_training_completions
     description: >
       SIMULATED training. One row per active employee per required security training course (POL-14
