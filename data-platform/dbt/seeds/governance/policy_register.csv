@@ -4,7 +4,7 @@ STD-02,Data Catalog & Metadata Standard,standard,cdo,data-governance-council,dra
 STD-03,Data Classification Standard,standard,cdo,cdo,approved,1.0,2026-12-01,2027-12-01,GOV-80,1343491
 STD-04,Labeling Standard,standard,cdo,cdo,approved,1.0,2026-12-01,2027-12-01,GOV-80,1310738
 DOC-01,PCI DSS Scope & Cardholder Data Flow,supporting_document,ciso,ciso,approved,2.0,2026-11-25,2027-11-25,GOV-2,425996
-DOC-02,Approved Tools List,supporting_document,ciso,ciso,approved,2.0,2026-11-25,2027-11-25,GOV-76,458876
+DOC-02,Approved Tools List,supporting_document,ciso,ciso,approved,2.1,2026-12-08,2027-11-25,GOV-76,458876
 DOC-03,Vendor Inventory,supporting_document,ciso,ciso,approved,1.0,2026-11-28,2027-11-28,GOV-154,1015920
 DOC-04,Electronic Monitoring Notice,supporting_document,vp-people,general-counsel,approved,1.0,2026-11-28,2027-11-28,GOV-108,1015833
 DOC-05,Cryptography Inventory,supporting_document,ciso,ciso,approved,1.0,2026-11-28,2027-11-28,GOV-155,1048609
