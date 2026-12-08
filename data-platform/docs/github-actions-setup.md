@@ -350,3 +350,24 @@ GitHub repo → **Settings** → **Rules** → **Rulesets** → **New ruleset** 
 **Actions → Monthly configuration check → Run workflow**. It creates the `records` branch (the first time) and
 saves the result there. CFG-07 should now be `ok`. The run still ends red while CFG-08 (actions not pinned, F14)
 is open. Record the change in Jira GOV-77 (POL-07 5.9).
+
+## N. The Knowledge Catalog import (GOV-167)
+
+The workflow `catalog.yml` runs as `ect-catalog`, which was created on 2026-11-25. It has two roles: Dataplex Catalog Editor and BigQuery Metadata Viewer. It has no key, and can't read table data. The only setup step left is to tell the workflow which account to use.
+
+### N1. Repository variable (a GitHub setting)
+
+GitHub repo → **Settings** → **Secrets and variables** → **Actions** → **Variables** tab → **New repository variable**.
+
+- **Name:** `GCP_CATALOG_SERVICE_ACCOUNT`
+- **Value:** `ect-catalog@empire-city-taxi.iam.gserviceaccount.com`
+- Easy mistake: use the **Variables** tab, not **Secrets**. The workflow reads `vars.`, so a secret with the same name is invisible to it.
+
+### N2. Runs, in order (each is **Actions → Knowledge Catalog (manual) → Run workflow**, then pick the command)
+
+1. **`setup`** creates the `ect-governance` aspect type (11 fields) and the ECT Business Glossary (19 terms). Running it twice is safe: anything that already exists is left alone.
+2. **`probe`** writes one column, `marts.dim_campaigns.campaign_id`, and reads it back. If it's refused, **stop**. The result says which permission was missing, and widening access is the owner's decision.
+3. **`import`** first checks that all 551 register rows match a real table and column. If any don't, it writes **nothing**. If all do, it writes them all.
+4. **`verify`** reads every column back and compares it with the register. It should report 551 matching, 0 missing and 0 different.
+
+Each run's result is saved on the `records` branch in `data-platform/catalog-runs/`, and shown on the run's summary page.

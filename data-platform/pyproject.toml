@@ -10,6 +10,7 @@ requires-python = ">=3.12"
 dependencies = [
     "faker==37.*",
     "google-cloud-bigquery>=3.30",
+    "google-cloud-dataplex>=2.10",
 ]
 
 [project.scripts]
@@ -24,6 +25,7 @@ ect-ack-summary = "ect_platform.acknowledgments:main"
 ect-manifest = "ect_platform.manifest:main"
 ect-config-check = "ect_platform.config_check:main"
 ect-portal = "ect_platform.portal:main"
+ect-catalog = "ect_platform.catalog:main"
 
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14.0"]
