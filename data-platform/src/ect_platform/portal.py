@@ -3,9 +3,13 @@
     uv run ect-portal              # collect, build and open the portal
     uv run ect-portal --no-open    # collect and build only
 
-First slice: POL-03 Data Classification & Handling. For every POL-03 statement it shows the automated
-check behind it (CLS-01 to CLS-08) and that check's latest result, plus an explorer of every table and
-column in `raw`, `staging` and `marts` with its classification, owner, steward and labels.
+Tabs:
+- Policies (GOV-197): one page per policy, one tile per numbered statement, with a plain-words status from the
+  Common Control Framework's daily control status (fct_control_status). No codes and no statement wording.
+- Audit view: every control with its status, codes, tests and policy statements, plus the POL-03 detailed
+  measures (compliance % per statement and the queries that list what to fix).
+- Explore and Findings: every table and column in `raw`, `staging` and `marts` with its classification,
+  owner, steward and labels, and the CLS findings.
 
 It only reads (owner decision P2, 2026-11-28): the register (BigQuery's copy), BigQuery metadata and
 `marts.fct_classification_findings`. Changes are asked for with "Request an edit", which opens a
@@ -119,8 +123,12 @@ RULE_FIX = {
 }
 
 
-def _header(title: str, fixes: list[str]) -> str:
-    return (f"-- {title}\n" + "".join(f"-- Fix: {f}\n" for f in fixes) + CHANGE)
+GENERIC_CHANGE = ("-- Changes go through the normal process (POL-07: pull request or ticket, with the owner's "
+                  "approval).\n-- The next daily run re-checks and clears the finding.\n")
+
+
+def _header(title: str, fixes: list[str], change: str = CHANGE) -> str:
+    return (f"-- {title}\n" + "".join(f"-- Fix: {f}\n" for f in fixes) + change)
 
 
 def rule_sql(rules: list[str], title: str = "", layer: str | None = None) -> str:
@@ -271,8 +279,21 @@ def query_bigquery() -> dict:
     # snapshot is consistent even when the repository file has changed since the last daily run.
     register = [{k: ("" if v is None else str(v)) for k, v in r.items()}
                 for r in rows(f"select * from `{GCP_PROJECT}.staging.column_classification_register`")]
+    # Common Control Framework (GOV-197): statement links, test links, controls and the latest daily status.
+    ccf = {
+        "ccf_statements": rows(f"select policy_id, policy_version, statement, statement_title, link_type, control_id, "
+                               f"points_to, confluence_page_id from `{GCP_PROJECT}.staging.ccf_control_statements`"),
+        "ccf_tests": rows(f"select control_id, test_type, test_ref, test_name, coverage "
+                          f"from `{GCP_PROJECT}.staging.ccf_control_tests`"),
+        "ccf_controls": rows(f"select control_id, title, owner_role, frequency, nature, is_key_control, status "
+                             f"from `{GCP_PROJECT}.marts.dim_controls`"),
+        "ccf_status": rows(f"select * from `{GCP_PROJECT}.marts.fct_control_status` where status_date = "
+                           f"(select max(status_date) from `{GCP_PROJECT}.marts.fct_control_status`)"),
+        "policy_register": rows(f"select doc_id, title, doc_type, version, confluence_page_id "
+                                f"from `{GCP_PROJECT}.staging.policy_register`"),
+    }
     return {"columns": columns, "labels": labels, "tables": tables, "findings": findings, "accuracy": accuracy,
-            "register": register}
+            "register": register, **ccf}
 
 
 # ---------- assemble ----------
@@ -362,6 +383,7 @@ def assemble(bq: dict, register: list[dict], manifest: dict, today: date, run_da
         "statements": evaluate_statements(findings, register, tables, bq["accuracy"], run_days, today),
         "tier_counts": {tier: sum(1 for r in register if r["classification"] == tier) for tier in TIERS},
         "register_rows": len(register),
+        **policy_pages(bq, today),
     }
 
 
@@ -448,6 +470,243 @@ def evaluate_statements(findings: list[dict], register: list[dict], tables: dict
     return out
 
 
+# ---------- policy pages and audit view (GOV-197) ----------
+# Policy pages show promises, not codes (owner decisions 2026-11-30): one tile per numbered statement with its
+# short title, a Confluence link, one status and one line on how it's checked. No control IDs, check codes or
+# statement wording. The Audit view is the only place codes appear. The same data drives both.
+
+RULE_TYPES = {"dq_rule", "classification_rule", "pci_rule", "role_access_test"}
+
+# Tile statuses, worst first. A statement met by several controls shows its worst (owner decision 2026-12-07).
+TILE_STATUSES = [
+    ("failing", "Failing"),
+    ("overdue", "Overdue"),
+    ("not_tested", "Not tested yet"),
+    ("not_shown", "Checked automatically · results not shown here yet"),
+    ("not_due", "Not due yet"),
+    ("partly", "Partly checked · passing"),
+    ("people", "Done by people"),
+    ("passing", "Passing"),
+    ("background", "Background"),
+]
+RANK = {k: i for i, (k, _) in enumerate(TILE_STATUSES)}
+LEGEND = {
+    "failing": "An automatic check found problems today; the number is how many.",
+    "overdue": "A check done by people is past its due date.",
+    "not_tested": "No check exists yet. Recorded as a gap, never invented.",
+    "not_shown": "Checked by a daily or monthly job whose results aren't loaded into this portal yet.",
+    "not_due": "Done by people, and the first due date hasn't come yet.",
+    "partly": "The checks that exist pass, but they cover only part of the promise.",
+    "people": "Done by people, with evidence recorded, and not yet due again.",
+    "passing": "Checked automatically every day, and the check covering the whole promise passes.",
+    "background": "Scope or a condition, not a requirement: nothing to test.",
+}
+CONTROL_TO_TILE = {"failing": "failing", "evidence_overdue": "overdue", "no_test": "not_tested",
+                   "not_measured": "not_shown", "evidence_not_yet_due": "not_due",
+                   "partly_tested_passing": "partly"}
+
+
+# Remediation on failing tiles (owner decision 2026-12-07): plain-words steps first, then the query that lists
+# exactly what to fix. Codes appear only inside the query box. Steps never name a check code.
+REMEDIATION = {
+    "ACC-01": ("Access granted outside the approved roles",
+               "Remove the grant. If the job needs it, request the matching role from the access matrix."),
+    "ACC-02": ("A leaver still has access",
+               "Revoke it now (the rule is within 24 hours of leaving), then find out why offboarding missed it."),
+    "ACC-03": ("A mover kept access from their old job",
+               "Remove what the new job doesn't need (the rule is within 5 business days of the move)."),
+    "ACC-04": ("Access approved by the person who got it",
+               "Revoke the grant. The person asks again and someone else approves it."),
+    "ACC-05": ("Time-limited access still active after its end date",
+               "Revoke it, or renew it with a fresh approval and a new end date."),
+    "ACC-06": ("Access granted with no approval recorded",
+               "Revoke it until an approval is recorded, then grant it again."),
+    "ACC-07": ("Access approved by the wrong person",
+               "Get approval from the approver the access matrix names, or revoke the grant."),
+    "ACC-08": ("A role account can reach more data than it should",
+               "Remove the extra permission from the role account in the Google Cloud console."),
+    "ACC-09": ("A role account can't reach data it should",
+               "Add the missing permission, as far as the access matrix allows."),
+    "ACC-10": ("The access check couldn't run for a role account",
+               "Read the daily run log, fix the check, and run it again."),
+    "CLS-01": ("Columns with no classification",
+               "The steward proposes a tier in the classification register; the data owner approves."),
+    "CLS-02": ("Register entries for columns that no longer exist", "The steward removes the entries."),
+    "CLS-03": ("Classifications not yet approved",
+               "The data owner approves. Secret and Confidential also need the CISO and the Privacy Officer."),
+    "CLS-04": ("Table label doesn't match its most sensitive column",
+               "Correct the table's classification label, or the column classifications."),
+    "CLS-05": ("Copied columns that changed tier between layers",
+               "Restore the source tier, unless the value is masked, generalized or aggregated and that's recorded."),
+    "CLS-06": ("Columns above the marts limit (Sensitive)",
+               "Mask, generalize or aggregate the column, or remove it. Secret data here is a security incident."),
+    "CLS-07": ("Register steward differs from the table's steward label", "Make the two match."),
+    "CLS-08": ("Classification values that aren't one of the five tiers",
+               "Use Secret, Confidential, Sensitive, Internal or Public, spelled exactly."),
+    "HR-01": ("Active drivers without a cleared background check",
+              "Stop the driver taking trips until the check clears (PRC-04)."),
+    "HR-02": ("Raw or staging access without screening", "Remove the access until screening is complete."),
+    "HR-03": ("Confidentiality terms not agreed before starting", "Get the terms signed and recorded."),
+    "HR-04": ("Security training more than 30 days overdue",
+              "The person completes the course; escalation follows POL-14."),
+    "PCI-01": ("Card terminal inspections overdue", "Inspect the terminal and record the inspection."),
+    "PCI-02": ("Payment page scripts not approved",
+               "Approve the script with a recorded reason, or remove it from the page."),
+    "PCI-03": ("Payment page change checks done late", "Run the check, record it, and find out why it was late."),
+}
+DQ_T = f"`{P}.marts.fct_dq_findings`"
+ROLE_T = f"`{P}.marts.fct_role_access_tests`"
+
+
+def fix_queries(rules: list[str]) -> list[dict]:
+    """Read-only queries that list what to fix, one per findings table. Fix steps go in the comments."""
+    rules = sorted(set(rules))
+    out = []
+    cls = [r for r in rules if r.startswith("CLS-")]
+    role = [r for r in rules if r in ("ACC-08", "ACC-09", "ACC-10")]
+    dq = [r for r in rules if r not in cls and r not in role]
+    steps = lambda rs: [f"{REMEDIATION[r][0]}: {REMEDIATION[r][1]}" for r in rs if r in REMEDIATION]
+    if cls:
+        out.append({"label": "Columns and tables to fix", "sql": rule_sql(cls)})
+    if role:
+        rl = ", ".join(f"'{r}'" for r in role)
+        out.append({"label": "Role accounts to fix", "sql":
+                    _header("Role account access that doesn't match the access matrix", steps(role), GENERIC_CHANGE) +
+                    f"select rule_id, service_account, access_role, dataset, method, expected, observed, detail\n"
+                    f"from {ROLE_T}\nwhere rule_id in ({rl}) and result != 'pass'\n"
+                    f"order by rule_id, service_account, dataset;"})
+    if dq:
+        rl = ", ".join(f"'{r}'" for r in dq)
+        out.append({"label": "Records to fix", "sql":
+                    _header("Records failing the check (record_id is the record's own ID in that table)", steps(dq), GENERIC_CHANGE) +
+                    f"select rule_id, table_name, record_id\nfrom {DQ_T}\nwhere rule_id in ({rl})\n"
+                    f"order by rule_id, record_id;"})
+    return out
+
+
+def _stmt_key(s: str):
+    m = re.match(r"(\d+)(.*)", str(s))
+    return (int(m.group(1)), m.group(2)) if m else (10**6, str(s))
+
+
+def _failing_counts(text) -> dict:
+    """'CLS-01 (325), CLS-08 (2)' -> {'CLS-01': 325, 'CLS-08': 2}; used to count without showing codes."""
+    return {r: int(n) for r, n in re.findall(r"([A-Z]+-\d+) \((\d+)\)", text or "")}
+
+
+def control_tile(control_id: str, status: dict, tests: list[dict]) -> str:
+    st = status.get(control_id)
+    if not st:
+        return "not_tested"
+    cs = st["control_status"]
+    if cs == "passing":
+        auto = any(t["test_type"] in RULE_TYPES and t["coverage"] == "full" for t in tests)
+        return "passing" if auto else "people"
+    return CONTROL_TO_TILE.get(cs, "not_tested")
+
+
+def how_checked(tile: str, st: dict | None, as_of: str) -> str:
+    st = st or {}
+    nd, last = st.get("evidence_next_due"), st.get("last_evidence_on")
+    if tile in ("passing", "failing", "partly"):
+        return f"Checked automatically every day · last run {as_of}"
+    if tile in ("people", "overdue", "not_due"):
+        return f"Done by people · last done {_iso(last) or 'not yet'} · next due {_iso(nd) or 'not set'}"
+    if tile == "not_shown":
+        return "Checked automatically outside this portal (daily or monthly jobs)"
+    if tile == "not_tested":
+        return "No check yet: recorded as a gap"
+    return "Scope or condition: nothing to test"
+
+
+def policy_pages(bq: dict, today: date) -> dict:
+    as_of = today.isoformat()
+    status = {s["control_id"]: {k: _iso(v) for k, v in s.items()} for s in bq.get("ccf_status", [])}
+    tests_by = {}
+    for t in bq.get("ccf_tests", []):
+        tests_by.setdefault(t["control_id"], []).append(t)
+    register = {r["doc_id"]: r for r in bq.get("policy_register", [])}
+    owner_of = {c["control_id"]: c.get("owner_role", "") for c in bq.get("ccf_controls", [])}
+
+    grouped = {}
+    for r in bq.get("ccf_statements", []):
+        grouped.setdefault((r["policy_id"], str(r["statement"])), []).append(r)
+
+    policies = {}
+    for (pid, num), rows in grouped.items():
+        ctl_ids = sorted({r["control_id"] for r in rows if r.get("control_id")})
+        if not ctl_ids:
+            tile, worst = ("background", None) if all(r["link_type"] == "background" for r in rows) else \
+                          ("not_tested", None)
+        else:
+            tiles = {c: control_tile(c, status, tests_by.get(c, [])) for c in ctl_ids}
+            worst = min(ctl_ids, key=lambda c: RANK[tiles[c]])
+            tile = tiles[worst]
+        count = fix = None
+        if tile == "failing":
+            merged, owners = {}, set()
+            for c in ctl_ids:
+                if status.get(c, {}).get("control_status") == "failing":
+                    merged.update(_failing_counts(status[c].get("failing_tests")))
+                    owners.add(status[c].get("owner_role") or owner_of.get(c, ""))
+            count = sum(merged.values())
+            fix = {"items": [{"what": REMEDIATION.get(r, ("Other problems", ""))[0],
+                              "steps": REMEDIATION.get(r, ("", "See the Audit view."))[1], "count": n}
+                             for r, n in sorted(merged.items())],
+                   "who": ", ".join(sorted(o for o in owners if o)),
+                   "queries": fix_queries(list(merged))}
+        pointer = next((r.get("points_to") for r in rows if r["link_type"] == "pointer" and r.get("points_to")), "")
+        first = rows[0]
+        policies.setdefault(pid, []).append({
+            "statement": num, "title": first.get("statement_title") or f"Statement {num}",
+            "url": f"{WIKI}/{first.get('confluence_page_id')}" if first.get("confluence_page_id") else "",
+            "version": str(first.get("policy_version") or ""),
+            "status": tile, "label": dict(TILE_STATUSES)[tile], "count": count,
+            "how": how_checked(tile, status.get(worst) if worst else None, as_of),
+            "via": f"Met through {pointer}" if pointer else "",
+            "fix": fix,
+        })
+
+    pages = []
+    for pid in sorted(policies, key=lambda p: (p[:3], int(p[4:]) if p[4:].isdigit() else 0)):
+        tiles = sorted(policies[pid], key=lambda t: _stmt_key(t["statement"]))
+        reg = register.get(pid, {})
+        page_id = reg.get("confluence_page_id") or next((t["url"].rsplit("/", 1)[-1] for t in tiles if t["url"]), "")
+        pages.append({
+            "policy": pid, "title": reg.get("title", ""), "version": str(reg.get("version", "")),
+            "url": f"{WIKI}/{page_id}" if page_id else "",
+            "tiles": tiles,
+            "counts": {k: sum(1 for t in tiles if t["status"] == k) for k, _ in TILE_STATUSES},
+        })
+
+    links_by = {}
+    for (pid, num), rows in grouped.items():
+        for r in rows:
+            if r.get("control_id"):
+                links_by.setdefault(r["control_id"], set()).add((pid, num))
+    controls = []
+    for c in bq.get("ccf_controls", []):
+        if c.get("status") != "active":
+            continue
+        st = status.get(c["control_id"], {})
+        ts = tests_by.get(c["control_id"], [])
+        controls.append({
+            "id": c["control_id"], "title": c["title"], "owner": c["owner_role"], "frequency": c["frequency"],
+            "nature": c["nature"], "key": bool(c.get("is_key_control")),
+            "status": st.get("control_status", "no_test"), "tile": control_tile(c["control_id"], status, ts),
+            "findings": st.get("findings"), "failing": st.get("failing_tests") or "",
+            "overdue": st.get("overdue_tests") or "", "last": st.get("last_evidence_on"),
+            "next_due": st.get("evidence_next_due"),
+            "statements": [f"{p} st. {n}" for p, n in sorted(links_by.get(c["control_id"], set()),
+                                                            key=lambda x: (x[0], _stmt_key(x[1])))],
+            "policies": sorted({p for p, _ in links_by.get(c["control_id"], set())}),
+            "tests": [f"{t['test_type']} {t['test_ref']} ({t['coverage']})" for t in ts],
+        })
+    controls.sort(key=lambda c: c["id"])
+    return {"policies": pages, "controls": controls, "tile_statuses": TILE_STATUSES, "legend": LEGEND,
+            "control_status_date": next(iter(status.values()), {}).get("status_date")}
+
+
 # ---------- build ----------
 
 def build_html(snapshot: dict) -> str:
@@ -525,14 +784,36 @@ padding:8px 10px;font:12px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wra
 .pop button{font:inherit;font-size:12px;padding:3px 10px;border:1px solid var(--acc);color:var(--acc);background:none;border-radius:5px;cursor:pointer}
 .ctl .hd{display:flex;justify-content:space-between;align-items:center}
 .rules{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.rules span.r{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 10px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:12px 0 22px}
+.st{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--man);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:5px}
+.st .hd{font-size:12px;color:var(--mute);display:flex;justify-content:space-between;align-items:center}
+.fx{margin:6px 0 8px;padding-left:18px}.fx li{margin-bottom:4px}.q{margin-top:8px}.st .t{font-weight:600}.st .m{font-size:12px;color:var(--mute)}
+.s-failing,.s-overdue{border-left-color:var(--find)}.s-not_tested,.s-not_shown{border-left-color:var(--att)}
+.s-passing,.s-people{border-left-color:var(--pass)}.s-partly,.s-not_due{border-left-color:var(--acc)}
+.c-failing,.c-overdue{color:var(--find)}.c-not_tested,.c-not_shown{color:var(--att)}.c-passing,.c-people{color:var(--pass)}
+.c-partly,.c-not_due{color:var(--acc)}.c-background{color:var(--man)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.chips span{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:2px 10px;font-size:12px}
+.legend{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}.legend summary{cursor:pointer;font-weight:600}
+.legend dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:8px 0 0}.legend dt{font-weight:600}.legend dd{margin:0;color:var(--mute)}
+.h2{font-size:16px;margin:26px 0 10px}#phead h2{margin:4px 0 0;font-size:18px}
 .note{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--att);padding:10px 14px;border-radius:6px;margin-bottom:18px}
 </style></head><body>
 <header><h1>ECT Data &amp; Governance Portal</h1>
 <div class="sub">Snapshot __AS_OF__ · read-only · <strong>Internal: private copy, never commit or publish</strong> ·
-first slice: <a href="__POL03__" target="_blank">POL-03 Data Classification &amp; Handling</a></div></header>
-<nav><button class="on" data-s="pol">POL-03 compliance</button><button data-s="exp">Explore</button><button data-s="fnd">Findings</button></nav>
+policies, controls and the data catalog</div></header>
+<nav><button class="on" data-s="pols">Policies</button><button data-s="aud">Audit view</button><button data-s="exp">Explore</button><button data-s="fnd">Findings</button></nav>
 <main>
-<section id="pol" class="on"><div class="tiles" id="tiles"></div>
+<section id="pols" class="on"><div class="bar"><select id="pp"></select></div>
+<div id="phead"></div><div class="chips" id="pchips"></div><div class="tgrid" id="ptiles"></div>
+<details class="legend" open><summary>What each status means</summary><dl id="legend"></dl></details>
+</section>
+<section id="aud"><div class="note"><strong>Audit view.</strong> The only page that shows control IDs and check codes, for auditors
+and the GRC team. Policy pages show the same results in plain words.</div>
+<div class="bar"><select id="ap"><option value="">All policies</option></select><select id="ao"><option value="">All owners</option></select>
+<select id="as"><option value="">All statuses</option></select></div>
+<table><thead><tr><th>Control</th><th>Status</th><th>Owner · nature</th><th>Policy statements</th><th>Tests</th><th>Detail</th></tr></thead>
+<tbody id="ctlrows"></tbody></table>
+<h2 class="h2">POL-03 detailed measures</h2><div class="tiles" id="tiles"></div>
 <div class="note">Each POL-03 statement is a control. <strong>Compliant %</strong> = items passing ÷ items tested. An item
 (column, table, register entry or day) counts once, however many findings it has. Hover <span class="i">i</span> for
 the query that lists what to fix; copy it into the BigQuery console. To change a classification, use <em>Request an edit</em> on the Explore tab.</div>
@@ -558,7 +839,7 @@ const cols=D.tables.reduce((n,t)=>n+t.columns.length,0), classified=D.tables.red
 const info=(sql,label)=>sql?`<span class="info" tabindex="0" onclick="event.stopPropagation()"><span class="i">i</span>
 <span class="pop" tabindex="-1"><span class="ph"><span>${esc(label||'Query: lists what to fix')} · paste into BigQuery</span>
 <button type="button" onclick="copySql(this)">Copy</button></span><pre>${esc(sql)}</pre></span></span>`:'';
-function copySql(b){const t=b.closest('.pop').querySelector('pre').textContent,done=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)};
+function copySql(b){const t=(b.closest('.q')||b.closest('.pop')).querySelector('pre').textContent,done=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)};
 if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,()=>fallback(t,done))}else fallback(t,done)}
 function fallback(t,done){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();
 try{document.execCommand('copy');done()}finally{a.remove()}}
@@ -575,6 +856,34 @@ document.getElementById('ctls').innerHTML=D.statements.map(s=>s.pct===null?
 `<div class="ctl"><div class="hd"><span>Statement ${s.number}${s.rules.length?' · '+s.rules.map(esc).join(', '):''}</span>${info(s.sql,'Statement '+s.number+': '+s.text)}</div><div class="t">${esc(s.short)}</div>
 <b style="color:${col(s.pct)}">${s.pct.toFixed(1)}%</b><div class="meter"><i style="width:${s.pct}%;background:${col(s.pct)}"></i></div>
 <div class="m"><strong>${fmt(s.failing)}</strong> failing of ${fmt(s.population)} ${esc(s.unit)}</div></div>`).join('');
+const TS=Object.fromEntries(D.tile_statuses);
+const pp=document.getElementById('pp');pp.innerHTML=D.policies.map((p,i)=>`<option value="${i}">${esc(p.policy)} ${esc(p.title)}</option>`).join('');
+document.getElementById('legend').innerHTML=D.tile_statuses.map(([k,l])=>`<dt class="c-${k}">${esc(l)}</dt><dd>${esc(D.legend[k])}</dd>`).join('');
+function renderPolicy(){const p=D.policies[+pp.value||0];if(!p)return;
+document.getElementById('phead').innerHTML=`<h2>${esc(p.policy)} ${esc(p.title)}</h2><div class="muted">Version ${esc(p.version)} · ${p.tiles.length} statements ·
+${p.url?`<a href="${esc(p.url)}" target="_blank">Open the policy in Confluence</a>`:''}</div>`;
+document.getElementById('pchips').innerHTML=D.tile_statuses.filter(([k])=>p.counts[k]).map(([k,l])=>`<span class="c-${k}">${esc(l)}: ${p.counts[k]}</span>`).join('');
+const fixPop=f=>`<span class="info" tabindex="0"><span class="i">i</span><span class="pop" tabindex="-1"><strong>What to fix</strong>
+<ul class="fx">${f.items.map(i=>`<li><strong>${esc(i.what)}</strong> (${fmt(i.count)}): ${esc(i.steps)}</li>`).join('')}</ul>
+${f.who?`<p class="muted">Owner: ${esc(f.who)}. Changes go through the normal process (pull request or ticket), never edited directly in BigQuery.</p>`:''}
+${f.queries.map(q=>`<div class="q"><span class="ph"><span>Query: ${esc(q.label)} · paste into BigQuery</span><button type="button" onclick="copySql(this)">Copy</button></span><pre>${esc(q.sql)}</pre></div>`).join('')}</span></span>`;
+document.getElementById('ptiles').innerHTML=p.tiles.map(t=>`<div class="st s-${t.status}"><div class="hd"><span>${esc(p.policy)} · Statement ${esc(t.statement)}</span>${t.fix?fixPop(t.fix):''}</div>
+<div class="t">${esc(t.title)}</div><div><span class="pill c-${t.status}">${esc(t.label)}${t.count!=null?' ('+fmt(t.count)+')':''}</span></div>
+<div class="m">${esc(t.how)}${t.via?' · '+esc(t.via):''}</div>${t.url?`<div class="m"><a href="${esc(t.url)}" target="_blank">Read the full statement in Confluence</a></div>`:''}</div>`).join('')}
+pp.oninput=renderPolicy;renderPolicy();
+const ap=document.getElementById('ap'),ao=document.getElementById('ao'),as=document.getElementById('as');
+ap.innerHTML+=D.policies.map(p=>`<option>${esc(p.policy)}</option>`).join('');
+ao.innerHTML+=[...new Set(D.controls.map(c=>c.owner))].sort().map(o=>`<option>${esc(o)}</option>`).join('');
+as.innerHTML+=D.tile_statuses.filter(([k])=>k!=='background').map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('');
+function renderControls(){const P=ap.value,O=ao.value,S=as.value;
+const rows=D.controls.filter(c=>(!P||c.policies.includes(P))&&(!O||c.owner===O)&&(!S||c.tile===S));
+document.getElementById('ctlrows').innerHTML=rows.map(c=>`<tr><td><strong>${esc(c.id)}</strong>${c.key?' <span class="tag">key</span>':''}<br>${esc(c.title)}</td>
+<td><span class="pill c-${c.tile}">${esc(TS[c.tile])}</span><br><span class="muted">${esc(c.status)}</span></td>
+<td>${esc(c.owner)}<br><span class="muted">${esc(c.nature)} · ${esc(c.frequency)}</span></td><td>${c.statements.map(esc).join('<br>')||'<span class="attention">none</span>'}</td>
+<td>${c.tests.map(esc).join('<br>')||'<span class="attention">no test</span>'}</td>
+<td>${c.failing?'Failing: '+esc(c.failing)+'<br>':''}${c.overdue?'Overdue: '+esc(c.overdue)+'<br>':''}${c.last?'Last evidence '+esc(c.last)+'<br>':''}${c.next_due?'Next due '+esc(c.next_due):''}</td></tr>`).join('')||
+'<tr><td colspan="6" class="muted">No controls match</td></tr>'}
+[ap,ao,as].forEach(e=>e.oninput=renderControls);renderControls();
 const tiers=['Secret','Confidential','Sensitive','Internal','Public'];
 document.getElementById('ft').innerHTML+=tiers.map(t=>`<option>${t}</option>`).join('')+'<option value="-">Not classified</option>';
 Object.keys(RULES).forEach(r=>document.getElementById('fr').innerHTML+=`<option value="${r}">${r} ${esc(RULES[r])} (${D.rule_counts[r]||0})</option>`);
