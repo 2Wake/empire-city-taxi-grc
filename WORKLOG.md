@@ -23,13 +23,42 @@ Running log of all work, decisions and open items. It's the source for progress 
 - [ ] **Council roles and responsibilities (federated model):** flesh out each council member's duties, decision rights and time commitment; hub vs. domain (spoke) responsibilities; steward duties including DQ rule authoring.
 - [x] ~~Collate~~: dropped 2026-11-25 (company email and wait list; connecting needs a key). Replaced by Knowledge Catalog.
 - [ ] **ECT Data & Governance Portal (GOV-179, private):** POL-03 slice built (`uv run ect-portal`). Policy pages now come from the CCF (GOV-197); Home scorecard is GOV-198. Lineage after the GOV-168 cost check; a findings and risks page isn't needed (owner, 2026-11-30).
-- [ ] **Knowledge Catalog (STD-02, DRAFT v0.3):** D1 to D4 decided 12-01 (GV-D-003 to 006). Next: STD-02 v0.4 done 12-07 (register v29); e-mail vote by 12-15; CISO's DOC-02 decision done 12-08 (DOC-02 v2.1, register v30); then the import and daily extract (GOV-167) and Looker Studio tables. Lineage cost check on or after 2026-12-02 (GOV-168).
+- [ ] **Knowledge Catalog (STD-02 APPROVED v1.0, 2026-12-08, GV-D-012):** DOC-02 v2.1 done 12-08. Next: A6 closed `data_category` list by 01-05; then the import and daily extract (GOV-167) and Looker Studio tables. Lineage cost check on or after 2026-12-02 (GOV-168).
 - [x] **First council meeting, 2026-12-01** [Simulated]: held; minutes on Confluence 1310722 (DRAFT until 2027-01-05); GV-D-001 to 011; issues GV-008 to 010; register updated. Next meeting 2027-01-05.
 - [ ] **Monitoring gaps (R-003, to 2027-01-31):** the Google-side watchdog is live and tested (GOV-170 Done). The daily run starts at 05:17 UTC with backup starts at 08:17 and 11:17 UTC, which skip if today is already refreshed (2026-11-28). GitHub dropped the 11-27 run entirely. If it keeps missing days, consider starting the run from Google's side.
 - [ ] **Recurring checks:** quarterly epics GOV-180 to GOV-184, monthly GOV-187 and GOV-188, annual GOV-189. Add each period's task at its start; due dates sit on the tasks, not the epics.
 - [ ] **Deadlines:** O7 log lock (GOV-185; lock between 12-26 and 12-31) and the first Atlassian export (GOV-158), both by 2026-12-31. Training campaign due 2027-02-24 (R-005 expires 01-31: renew or close). Vendor due diligence (R-004) and R-008 page change control by 02-28. Done 11-28: DOC-03, rebuild test, training courses. **12-09:** policy and DOC-04 acknowledgments (blog 950312; GOV-107, GOV-108).
 - [ ] **Register approvals:** 30 rows still `proposed`. On the 12-01 agenda (item 4.3).
 - [ ] **Clean up merged branches** on GitHub (`five-tier-classification`, `governance-council`). The user asked to keep them for now.
+
+---
+
+## 2026-12-08 (later) — GOV-207: STD-02 approved at v1.0 by council e-mail vote
+
+**Owner decision (2026-12-08):** the simulated vote outcome is 8 for, 0 against, 1 abstention (the recommended option).
+
+**The vote** *[Simulated]* (Confluence page 2392065, under the council home)
+- **Rule:** charter section 5, a simple majority of the 9 voting members, with the vetoes available.
+- **Precondition:** STD-02 5.4 needed Knowledge Catalog on DOC-02 first; the CISO approved DOC-02 v2.1 the same morning (GOV-166).
+- **The question:** approve STD-02 at v1.0, including the two additions the council hadn't decided on 12-01 (7.6 unapproved-change check, 7a late-proposal list).
+- **Result:** 8 for, 0 against, 1 abstention. The vote was open to 12-15 and closed when all 9 had replied.
+  - **Laurent abstained.** She won't block the standard, but her 12-01 D3 dissent stands until the June 2027 review.
+  - **Sullivan** voted for: the late-proposal list addresses his D3 concern.
+  - **Cho** voted for and asked that stewards also get the late-proposal list. That's an operating practice, not a text change, so no new version.
+- **GV-D-012** is recorded on the vote page, to be noted at the 2027-01-05 meeting.
+
+**Done**
+- STD-02 is v1.0 (page version 6): approved 2026-12-08, effective the same day, next review 2027-12-08. The pending-DOC-02 wording is updated.
+- Policy Register v31; the seed row matches (this PR).
+- Announcement blog post 2293778. No acknowledgment, following STD-03/STD-04 (standards for specialists, not all staff).
+
+**Correction:** while planning I told the owner the announcement would ask catalog users to acknowledge. The STD-03/STD-04 precedent was no acknowledgment, and that was followed.
+
+**What this teaches:** an e-mail vote is still a council decision, so it needs the same record as a meeting: the question as sent, every reply, the tally against the charter rule, and a decision ID. An abstention isn't a "no": it lets a member keep a principled objection on record without blocking a standard they otherwise support.
+
+**Next**
+- **GOV-167:** the catalog import and daily extract. It's unblocked; it needs owner UI steps, which I'll plan first.
+- **A6:** the closed `data_category` list, by 01-05. GOV-207 stays open for it.
 
 ---
 
