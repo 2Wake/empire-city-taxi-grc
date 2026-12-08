@@ -371,3 +371,13 @@ GitHub repo → **Settings** → **Secrets and variables** → **Actions** → *
 4. **`verify`** reads every column back and compares it with the register. It should report 551 matching, 0 missing and 0 different.
 
 Each run's result is saved on the `records` branch in `data-platform/catalog-runs/`, and shown on the run's summary page.
+
+### N3. The daily extract (no setup step unless it's refused)
+
+From GOV-167 PR 2 onward, the daily run copies the catalog into `raw.catalog_column_metadata` and `raw.catalog_glossary_terms` before dbt, as `ect-pipeline`. The step never fails the run.
+
+- **If the step shows a refusal for the glossary or the columns:** `ect-pipeline` needs read access to the catalog. This is an **owner decision**, and a cloud change you make in the console:
+  1. Google Cloud console → **IAM & Admin** → **IAM** → find `ect-pipeline@…` → **Edit principal** (pencil) → **Add another role** → **Dataplex Catalog Viewer** → **Save**.
+  2. Easy mistake: pick **Dataplex Catalog Viewer**, not *Dataplex Catalog Editor*. The pipeline must only read.
+  3. Then the monthly configuration check has to expect the new binding (a PR updates `EXPECTED_PROJECT_BINDINGS`), or it will report it as a finding.
+- **`import` is now refused** while the catalog holds classifications. The catalog is the official copy, and changes are made in it, never in the register.

@@ -298,3 +298,17 @@ def test_config_check_read_failures_show_the_http_status():
 
     assert _why(HTTPError()) == "couldn't read: HTTPError 403"
     assert _why(ValueError()) == "couldn't read: ValueError"
+
+
+def test_catalog_changes_only_by_the_two_allowed_editors():
+    # STD-02 7.6: the catalog has no approval step, so a change by anyone else is flagged (GOV-167).
+    cat = "ect-catalog@empire-city-taxi.iam.gserviceaccount.com"
+    upd = "google.cloud.dataplex.v1.CatalogService.UpdateEntry"
+    term = "google.cloud.dataplex.v1.BusinessGlossaryService.CreateGlossaryTerm"
+    entries = [entry(upd, cat, "dataplex.googleapis.com"), entry(term, cat, "dataplex.googleapis.com"),
+               entry(upd, OWNER, "dataplex.googleapis.com"),                  # the maintainer, acting as DGM
+               entry(upd, PIPE, "dataplex.googleapis.com"),                   # the pipeline must only read
+               entry(upd, ANALYST, "dataplex.googleapis.com", code=7),        # refused: nothing changed
+               entry("google.cloud.dataplex.v1.CatalogService.LookupEntry", PIPE, "dataplex.googleapis.com")]
+    alerts = sr.check_admin(entries, IDS)
+    assert [(a["alert"], a["identity"], a["detail"]) for a in alerts] == [("CATALOG_CHANGED", "ect-pipeline", "UpdateEntry")]

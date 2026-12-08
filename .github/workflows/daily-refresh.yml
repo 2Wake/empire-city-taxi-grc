@@ -102,6 +102,13 @@ jobs:
       - name: Generate and load new days
         run: uv run ect-daily
 
+      - name: Catalog extract (Knowledge Catalog into raw)
+        # STD-02 section 8 (GOV-167): copies the catalog's column classifications and glossary terms into
+        # raw.catalog_* before dbt, so the catalog checks (CAT) read today's catalog. Read-only on the catalog.
+        # Never fails the run: if it can't read, today's copy isn't written and CAT-03 reports a stale copy.
+        continue-on-error: true
+        run: uv run ect-catalog extract
+
       - name: Access check (role accounts)
         # Acts as each role account to prove BigQuery enforces the access policy. Never fails the run.
         run: uv run ect-access-check

@@ -99,3 +99,48 @@ def test_a_crash_is_recorded_and_fails_the_run(tmp_path, monkeypatch):
     assert c.main(["probe"]) == 1
     (record,) = tmp_path.iterdir()
     assert "Stopped by an error:** ZeroDivisionError" in record.read_text()
+
+
+# --- After the import (2026-12-08): the catalog is the official copy -----------------------------------------
+
+REGISTER_AT_IMPORT = "09d896d060fee69f210c65845b8cd79f1e935af087b2d917e7af71f9b8b76416"
+
+
+def test_register_is_frozen_since_the_import():
+    """STD-02 7.1: classification changes are made in Knowledge Catalog, never in this file. It's the record
+    of what was imported on 2026-12-08 (551 rows, verified). If this fails, undo the edit and make the change
+    in the catalog instead."""
+    import hashlib
+    assert hashlib.sha256(c.REGISTER.read_bytes()).hexdigest() == REGISTER_AT_IMPORT
+
+
+def test_import_refuses_once_the_catalog_holds_classifications(monkeypatch):
+    lines = []
+    monkeypatch.setattr(c, "_clients", lambda: (None, None, None))
+    monkeypatch.setattr(c, "_read_aspects", lambda dp, cat, l, t: {"x": {"classification": "Internal"}})
+    assert c.run_import(lines.append) is False
+    assert "Refused" in lines[0] and "official copy" in lines[0]
+
+
+def test_extract_rows_match_the_raw_table_schema():
+    from datetime import date
+    rows = c.column_rows(date(2026, 12, 9), "2026-12-09T06:00:00-05:00", "raw", "t",
+                         {"a": ({"classification": "Secret", "status": "approved", "change_ref": ""}, "2026-12-08T20:15:00+00:00")})
+    assert set(rows[0]) == {n for n, _ in c.EXTRACT_SCHEMA[c.COLUMN_TABLE]}
+    assert rows[0]["classification"] == "Secret" and rows[0]["change_ref"] is None   # empty means missing
+    assert rows[0]["rationale"] is None and rows[0]["aspect_updated_at"] == "2026-12-08T20:15:00+00:00"
+
+
+def test_extract_reads_aspects_with_calls_the_library_accepts():
+    from google.cloud import dataplex_v1 as dp
+    entry = dp.Entry(aspects={c.aspect_key("a"): dp.Aspect(data=c._struct({"classification": "Public"})),
+                              "dataplex-types.global.schema": dp.Aspect()})
+    cat = _CheckedClient(dp.CatalogServiceClient, {"lookup_entry": entry})
+    got = c._read_aspects_full(dp, cat, "marts", "dim_x")
+    assert list(got) == ["a"] and got["a"][0] == {"classification": "Public"}
+    glo = _CheckedClient(dp.BusinessGlossaryServiceClient,
+                         {"list_glossary_terms": [dp.GlossaryTerm(name="g/terms/pii", display_name="PII", description="d")]})
+    from datetime import date
+    terms = c.term_rows(date(2026, 12, 9), "x", glo.list_glossary_terms(
+        request=dp.ListGlossaryTermsRequest(parent="projects/p/locations/global/glossaries/g")))
+    assert terms[0]["term_id"] == "pii" and {n for n, _ in c.EXTRACT_SCHEMA[c.TERM_TABLE]} == set(terms[0])
