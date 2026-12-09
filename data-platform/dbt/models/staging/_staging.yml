@@ -200,3 +200,13 @@ models:
   - name: stg_catalog_glossary_terms
     description: ECT Business Glossary terms in Knowledge Catalog, one row per term per daily extract (GOV-167).
     config: {labels: {domain: governance, layer: staging, data_owner: data-governance-manager, data_steward: data-governance-manager, classification: internal, source_system: dataplex, data_origin: observed, contains_pii: "false", pci_scope: "false", retention: indefinite}}
+  - name: stg_control_check_results
+    description: >
+      The newest result of each check that runs outside dbt (configuration checks, security-review alert
+      types, daily commands, unit tests), so fct_control_status can judge the controls they test.
+    config: {labels: {domain: governance, layer: staging, data_owner: data-governance-manager, data_steward: data-governance-manager, classification: internal, source_system: github, data_origin: observed, contains_pii: "false", pci_scope: "false", retention: indefinite}}
+    columns:
+      - name: result
+        data_tests:
+          - accepted_values:
+              arguments: {values: [pass, fail, not_checked]}
