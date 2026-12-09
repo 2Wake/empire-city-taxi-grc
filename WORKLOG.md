@@ -33,6 +33,43 @@ Running log of all work, decisions and open items. It's the source for progress 
 
 ---
 
+## 2026-12-09 (night) — Program assessment; CCF step 4: checks outside dbt loaded into BigQuery
+
+**Assessment (owner asked "how mature is the program")**
+- **About level 2 of 5:** well designed and automated, with no evidence yet that it operates.
+- **Today:**
+  - 3 of 145 controls passing; 48 with no test; 19 "not measured";
+  - 566 open findings, 31 of them overdue (22 High);
+  - 59% of columns classified.
+- **Owner chose step 4 first:** load the results of checks that run outside dbt, so the controls they test can be judged. The owner also asked about agents ("bots") per area; answered in chat.
+
+**Built: `ect-control-evidence`** (daily, before dbt, as `ect-pipeline`; never fails the run)
+- **Reads** the newest saved configuration-check record, the newest run record with a security review, and the watchdog's last GitHub run.
+- **Writes** one row per check to `raw.control_check_results`: 9 CFG, 8 alert types, 5 daily commands and the unit test suite.
+- **No new access:** the records are already fetched by the daily run, and `actions: read` is already granted.
+- **dbt:** `stg_control_check_results`. `fct_control_status` judges `config_check`, `security_alert`, `daily_check` and `unit_test` links as pass or fail. A link is overdue when its evidence is older than its limit (3 days for daily checks, 35 for the monthly check); "not checked" stays not measured.
+- **Unit tests:** the step runs after the full pytest suite in the same job, so reaching it means every unit test passed.
+- **Not judged yet:** `dbt_model` and `dbt_test` links. A built model isn't evidence that a control operated.
+
+**Before and after on real data** (read-only; the dry-run rows were queried against today's tables)
+
+| Status | Before | After |
+|---|---|---|
+| Passing | 3 | **11** |
+| Partly tested, passing | 11 | 18 |
+| Failing | 15 | 17 |
+| Not measured | 19 | **6** |
+| Evidence not yet due | 49 | 45 |
+| No test | 48 | 48 |
+
+- **8 key controls are now passing:** AC-12, GV-03, LM-02, LM-05, LM-07, LM-08, LM-10 and VM-04.
+- **2 newly failing:**
+  - **VM-02:** CFG-08, Actions not pinned to a full commit (a known finding);
+  - **AC-14:** IAM_CHANGED was raised on 12-08 (the Google agent, triaged as expected in GOV-211).
+- **Open decision for the owner:** should a raised and triaged alert count against its control? As built, it counts as a fail until a later review is clean.
+
+---
+
 ## 2026-12-09 — First daily run with the catalog copy (run 48380540011)
 
 **Ran late:** scheduled for 05:17 UTC, it actually ran at 18:59 UTC (GitHub delay).
