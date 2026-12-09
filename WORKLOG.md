@@ -33,6 +33,35 @@ Running log of all work, decisions and open items. It's the source for progress 
 
 ---
 
+## 2026-12-09 — First daily run with the catalog copy (run 48380540011)
+
+**Ran late:** scheduled for 05:17 UTC, it actually ran at 18:59 UTC (GitHub delay).
+
+**Catalog copy, partly OK** (record: `catalog-runs/2026-12-09_1401_extract.md`)
+- **Columns, OK:** 551 classified columns on 89 tables (87 plus the 2 new raw tables). Reading column aspects needs no new role, as expected.
+- **Glossary, refused:** `dataplex.glossaryTerms.list` denied for `ect-pipeline`, the outcome predicted in PR #51.
+  - The narrowest predefined role with that permission is **Dataplex Catalog Viewer** (37 permissions, all catalog metadata, none on BigQuery data).
+  - `roles/dataplex.viewer` and `roles/dataplex.metadataReader` don't include it.
+  - This is an owner decision (setup guide N3).
+
+**dbt:** PASS 249, WARN 43, ERROR 0.
+- CAT-01, CAT-02 and CAT-03 pass.
+- **CLS-01 is up from 374 to 425 (+51):** the new catalog tables' own columns, as expected, though the PR estimated about 70.
+
+**Security review: 1 alert, IAM_CHANGED.**
+- At 15:00 New York on 12-08, `google-system-account` added `dataplex.serviceAgent` to Google's Dataplex service agent. That's the same minute as the catalog `setup` run, so it was most likely Google creating its own account when the aspect type was first made. It needs a triage ticket within 1 business day (POL-09 statement 15).
+- **CATALOG_CHANGED did not fire:** all 12-08 catalog writes were by `ect-catalog`, as intended.
+
+**Acknowledgments:** 443 of 525 people (84%), with 82 to go. That's data through 12-08; the deadline is today, so the final count comes in tomorrow's run.
+
+**Owner decisions (2026-12-09)**
+- **Triage approved:** [GOV-211](https://empire-city-taxi.atlassian.net/browse/GOV-211) created, closed with a comment, and moved to Done. The alert was expected; no SI ticket.
+- **Dataplex Catalog Viewer for `ect-pipeline`: approved.** The owner makes the change in the console (setup guide N3).
+  - `config_check.py` `EXPECTED_PROJECT_BINDINGS` now expects it, plus Google's own `dataplex.serviceAgent` binding from GOV-211. Without that, the monthly CFG-01 check would report both.
+  - **Not changed (recorded):** POL-02 Appendix A, the access matrix that CFG-01 cites, doesn't yet list the catalog accounts' roles. That needs a policy change through the normal process.
+
+---
+
 ## 2026-12-08 (night, late) — GOV-167: import done; PR 2 the daily extract and catalog checks
 
 **Import (all runs as `ect-catalog`, manual workflow; records on the `records` branch, `catalog-runs/`)**
