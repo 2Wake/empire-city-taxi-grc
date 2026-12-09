@@ -8,8 +8,13 @@
       - manual evidence (recurring Jira task, minutes, Jira records): the evidence log
         (ccf_control_evidence, PRC-06 Part D). Current until next_due, then overdue. With no evidence yet,
         a recurring task is "not yet due" until its first task's due date (ccf_recurring_tasks).
-      - everything else (config checks, security alerts, daily commands, models, unit tests): results live
-        on the records branch or in pull requests, not in BigQuery, so "not measured" here.
+      - checks that run outside dbt (config checks, security-review alert types, daily commands, unit
+        tests): their newest result, loaded daily by ect-control-evidence (stg_control_check_results).
+        pass / fail as recorded; overdue once the evidence is older than its max_age_days (3 for daily
+        checks, 35 for the monthly configuration check); not_checked stays not_measured. A raised alert
+        counts as a fail until a later review is clean. Unit tests: the whole suite passed in today's run.
+      - dbt models and dbt tests: still "not measured" (a built model isn't evidence that its control
+        operated; judging them is a separate decision).
 
     A control's status is its worst link: no_test, failing, evidence_overdue, passing,
     partly_tested_passing, evidence_not_yet_due, not_measured (in that order). "passing" needs at least one
@@ -32,6 +37,10 @@ rule_findings as (
     select rule_id, count(*) from {{ ref('fct_role_access_tests') }} where result != 'pass' group by rule_id
 ),
 
+check_results as (
+    select check_ref, result, evidence_date, max_age_days from {{ ref('stg_control_check_results') }}
+),
+
 evidence as (
     select control_id,
            max(performed_on) as last_performed_on,
@@ -52,6 +61,13 @@ judged as (
         case
             when l.test_type in ('dq_rule', 'classification_rule', 'pci_rule', 'role_access_test')
                 then if(coalesce(f.findings, 0) = 0, 'pass', 'fail')
+            when l.test_type in ('config_check', 'security_alert', 'daily_check', 'unit_test') then
+                case
+                    when cr.result is null or cr.result = 'not_checked' then 'not_measured'
+                    when date_diff(t.status_date, cr.evidence_date, day) > cr.max_age_days then 'overdue'
+                    when cr.result = 'pass' then 'pass'
+                    else 'fail'
+                end
             when l.test_type in ('recurring_task', 'meeting_minutes', 'jira_records') then
                 case
                     when e.next_due is not null and t.status_date <= e.next_due then 'current'
@@ -65,6 +81,9 @@ judged as (
     from links l
     cross join today t
     left join rule_findings f on f.rule_id = l.test_ref
+    left join check_results cr
+      on cr.check_ref = if(l.test_type = 'unit_test', 'pytest', l.test_ref)
+     and l.test_type in ('config_check', 'security_alert', 'daily_check', 'unit_test')
     left join evidence e on e.control_id = l.control_id
     left join {{ ref('ccf_recurring_tasks') }} rt on rt.epic_key = l.test_ref
 )
@@ -92,7 +111,7 @@ select
     safe_divide(countif(j.link_status in ('pass', 'current')),
                 countif(j.link_status in ('pass', 'fail', 'current', 'overdue'))) as pct_measured_passing,
     sum(j.findings) as findings,
-    string_agg(case when j.link_status = 'fail' then concat(j.test_ref, ' (', cast(j.findings as string), ')') end,
+    string_agg(case when j.link_status = 'fail' then concat(j.test_ref, ' (', coalesce(cast(j.findings as string), 'failed'), ')') end,
                ', ' order by j.test_ref) as failing_tests,
     string_agg(case when j.link_status = 'overdue' then j.test_ref end, ', ' order by j.test_ref) as overdue_tests,
     any_value(e.last_performed_on) as last_evidence_on,
