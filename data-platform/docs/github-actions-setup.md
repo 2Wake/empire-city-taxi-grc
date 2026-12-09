@@ -379,5 +379,5 @@ From GOV-167 PR 2 onward, the daily run copies the catalog into `raw.catalog_col
 - **If the step shows a refusal for the glossary or the columns:** `ect-pipeline` needs read access to the catalog. This is an **owner decision**, and a cloud change you make in the console:
   1. Google Cloud console → **IAM & Admin** → **IAM** → find `ect-pipeline@…` → **Edit principal** (pencil) → **Add another role** → **Dataplex Catalog Viewer** → **Save**.
   2. Easy mistake: pick **Dataplex Catalog Viewer**, not *Dataplex Catalog Editor*. The pipeline must only read.
-  3. Then the monthly configuration check has to expect the new binding (a PR updates `EXPECTED_PROJECT_BINDINGS`), or it will report it as a finding.
+  3. The monthly configuration check already expects this binding (owner approved 2026-12-09; `EXPECTED_PROJECT_BINDINGS`), so it won't show as a finding. The day after the change, the security review raises one IAM_CHANGED alert for it: expected, triaged in a GOV ticket.
 - **`import` is now refused** while the catalog holds classifications. The catalog is the official copy, and changes are made in it, never in the register.

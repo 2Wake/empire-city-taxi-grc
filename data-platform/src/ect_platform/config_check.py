@@ -33,6 +33,8 @@ EXPECTED_PROJECT_BINDINGS = {
     "roles/bigquery.jobUser": {"ect-pipeline", "ect-role-analyst", "ect-role-security", "ect-role-steward", "ect-watchdog"},
     "roles/bigquery.metadataViewer": {"ect-catalog", "ect-watchdog", "ect-monitor"},
     "roles/dataplex.catalogEditor": {"ect-catalog"},
+    "roles/dataplex.catalogViewer": {"ect-pipeline"},   # daily catalog copy reads the glossary (owner 2026-12-09, GOV-167)
+    "roles/dataplex.serviceAgent": {"google-service-agent (dataplex)"},   # Google's own account (GOV-211)
     "roles/logging.privateLogViewer": {"ect-monitor"},
     "roles/bigquerydatatransfer.serviceAgent": {"google-service-agent (bigquerydatatransfer)"},
     "roles/iam.securityReviewer": {"ect-monitor"},
