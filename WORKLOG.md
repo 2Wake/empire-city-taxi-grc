@@ -33,6 +33,34 @@ Running log of all work, decisions and open items. It's the source for progress 
 
 ---
 
+## 2026-12-09 (evening) — GOV-167: role swap; classification checks moved to the catalog (PR 3)
+
+**Role (owner, in the console)**
+- **First attempt:** `ect-pipeline` was given **Data Catalog Viewer** (`roles/datacatalog.viewer`, the older product) instead of the approved **Dataplex Catalog Viewer**. Found by my read-only check of the project's access list.
+  - It could read the glossary, but held 22 extra read permissions: older Data Catalog items, Pub/Sub topics and BigQuery metadata. None reads table data.
+  - The monthly CFG-01 check would also have reported it, since it expects the Dataplex role (PR #52).
+- **The owner chose to swap it.** Verified afterwards: `ect-pipeline` holds `bigquery.jobUser` and `dataplex.catalogViewer` only.
+- **What to expect:** tomorrow's security review raises IAM_CHANGED alerts for the add, remove and add. These are expected and get one triage ticket.
+- **Lesson:** after any console change, check the exact role ID, not just the display name. The two names differ by one word.
+
+**PR 3: the CLS checks read the catalog**
+- **New view `stg_catalog_classifications_current`:** the newest catalog copy, in the old register's shape.
+- **Moved to it:** `fct_classification_findings` (CLS-01 to 08), `fct_classification_scorecard` and `fct_findings_tracker`. The register seed is no longer read by any model; a new test enforces that.
+- **Before and after, both versions run read-only against today's real data:**
+  - CLS-01: 456 and 456;
+  - CLS-04: 52 and 52;
+  - CLS-06: 3 and 3;
+  - **every difference is one column pair, `payments_financial_ledger.amount`** (raw and staging);
+  - in the register it held the invalid value "Restricted", marked approved. The import blanked it and set it to proposed (GV-D-004). So **CLS-03 rises from 36 to 38**, **CLS-05 drops from 13 to 11** (the old case mismatch "Restricted"/"restricted" is gone), and **CLS-08 stays at 2** with new wording;
+  - **the scorecard is unchanged:** 533 correct, 13 under, 3 over, 8 missing, 2 invalid.
+- **Wording:** finding details now say "catalog" instead of "register". A blank classification reads "No classification set" instead of `"" is not a valid tier`.
+
+**Not changed (recorded)**
+- **The portal still reads the register seed** and its fix text says "add a register row". The portal is on hold, so this waits for the owner's portal changes.
+- **Rule names** (for example "Register steward differs from table label") are kept as they are, since the portal uses them too.
+
+---
+
 ## 2026-12-09 — First daily run with the catalog copy (run 48380540011)
 
 **Ran late:** scheduled for 05:17 UTC, it actually ran at 18:59 UTC (GitHub delay).
