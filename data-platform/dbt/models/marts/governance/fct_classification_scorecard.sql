@@ -4,7 +4,7 @@
 
 with
 answer_key as (select * from {{ ref('column_classification_answer_key') }}),
-register   as (select * from {{ ref('column_classification_register') }}),
+register   as (select * from {{ ref('stg_catalog_classifications_current') }}),
 findings   as (select * from {{ ref('fct_classification_findings') }}),
 tiers as (
     select * from unnest([

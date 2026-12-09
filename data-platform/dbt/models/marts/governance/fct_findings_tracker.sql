@@ -25,7 +25,7 @@ routed as (
 ),
 register as (
     select concat(layer, '.', table_name, '.', column_name) as record_id, data_owner, data_steward
-    from {{ ref('column_classification_register') }}
+    from {{ ref('stg_catalog_classifications_current') }}
 ),
 dated as (
     select r.*,

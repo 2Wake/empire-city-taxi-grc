@@ -144,3 +144,12 @@ def test_extract_reads_aspects_with_calls_the_library_accepts():
     terms = c.term_rows(date(2026, 12, 9), "x", glo.list_glossary_terms(
         request=dp.ListGlossaryTermsRequest(parent="projects/p/locations/global/glossaries/g")))
     assert terms[0]["term_id"] == "pii" and {n for n, _ in c.EXTRACT_SCHEMA[c.TERM_TABLE]} == set(terms[0])
+
+
+def test_checks_read_the_catalog_not_the_frozen_register():
+    """GOV-167 PR 3: dbt models read the classifications from the catalog extract. A model that read the
+    frozen register would report stale classifications as if they were current."""
+    from pathlib import Path
+    models = Path(__file__).resolve().parents[1] / "dbt" / "models"
+    readers = [p.name for p in models.rglob("*.sql") if "ref('column_classification_register')" in p.read_text()]
+    assert not readers, f"models still reading the frozen register: {readers}"
