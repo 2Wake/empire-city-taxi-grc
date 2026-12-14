@@ -58,13 +58,14 @@ The user leans toward a **federated (hub-and-spoke)** model. The hub (Data Gover
 
 ## Governance standards (source of truth)
 
-In `01-governance-program/governance/`, except STD-03 and STD-04, which live in Confluence (GOV-80, 2026-12-01):
+In `01-governance-program/governance/`, except STD-03, STD-04 (GOV-80, 2026-12-01) and the council charter DOC-12 (GOV-206, 2026-12-14), which live in Confluence:
 
 | File | Defines |
 |---|---|
 | [STD-03 Data Classification Standard](https://empire-city-taxi.atlassian.net/wiki/spaces/ECTG/pages/1343491) (Confluence; the repo file is a pointer) | Five tiers: **Secret → Confidential → Sensitive → Internal → Public**. `marts` is capped at Sensitive. |
 | [STD-04 Labeling Standard](https://empire-city-taxi.atlassian.net/wiki/spaces/ECTG/pages/1310738) (Confluence; the repo file is a pointer) | Required labels, the domain register, formatting rules |
 | `classification-register.md` | How column classification is managed. The register and its answer key are dbt seeds in `data-platform/dbt/seeds/governance/`. (`column-classification-map.csv` is the superseded Project 1 map.) |
-| `data-ownership-model.md`, `governance-org-structure.md`, `data-governance-council-charter.md` | Roles, named people, council, RACI |
+| `data-ownership-model.md`, `governance-org-structure.md` | Roles, named people |
+| [DOC-12 Data Governance Council Charter](https://empire-city-taxi.atlassian.net/wiki/spaces/ECTG/pages/3276801) (Confluence, v1.0; the repo file is a pointer) | Council membership, decision rules, issue lifecycle, RACI |
 
 Labels and data reference **role slugs**, never people's names.

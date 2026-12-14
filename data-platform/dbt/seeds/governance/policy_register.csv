@@ -14,6 +14,7 @@ DOC-08,BC/DR Plan,supporting_document,vp-operations,vp-operations,approved,1.0,2
 DOC-09,Targeted Risk Analyses,supporting_document,ciso,ciso,approved,1.0,2026-11-28,2027-11-28,GOV-117,1114232
 DOC-10,Incident Response Plan,supporting_document,ciso,ciso,approved,1.0,2026-11-28,2027-11-28,GOV-176,950508
 DOC-11,Common Control Framework: Method,supporting_document,ciso,ciso,approved,1.0,2026-11-30,2027-11-30,GOV-192,1016260
+DOC-12,Data Governance Council Charter,supporting_document,cdo,data-governance-council,approved,1.0,2026-12-01,2027-12-01,GOV-206,3276801
 POL-01,Information Security Policy,policy,ciso,ceo,approved,1.2,2026-11-24,2027-11-24,GOV-4,491531
 POL-02,Access Control Policy,policy,ciso,ciso,approved,2.0,2026-11-25,2027-11-25,GOV-5,557061
 POL-03,Data Classification & Handling Policy,policy,cdo,cdo,approved,2.0,2026-11-25,2027-11-25,GOV-6,426094

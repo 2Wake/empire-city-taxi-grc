@@ -12,7 +12,7 @@ Running log of all work, decisions and open items. It's the source for progress 
 - [ ] **Push classifications out:** Knowledge Catalog aspects (GOV-167; STD-02 D2 and D3 decided 12-01, so it waits only on STD-02 v0.4 approval); optionally BigQuery policy tags on Secret columns (UI, owner).
 - [ ] **Table and column descriptions.** Raw-table schema files, plus dbt `.yml` with `persist_docs`. Leave about 10–15% blank on purpose, tracked in a documentation-gap register, and fill them in a later remediation sprint.
 - [ ] **Labels on tables:** applied in code on `raw`, `staging` and `marts`. **Remaining:** planted label gaps, tracked in the gap register.
-- [ ] **Council operations.** Issue register (`GV-###`) and decision log (`GV-D-###`) as dbt seeds (GV-010, action A5, by 2027-01-05). Charter v1.0 adopted 12-01; agendas and minutes in Confluence (page 1048579); charter to Confluence by 12-15 (A4).
+- [ ] **Council operations.** Issue register (`GV-###`) and decision log (`GV-D-###`) as dbt seeds (GV-010, action A5, by 2027-01-05). Charter v1.0 adopted 12-01; agendas and minutes in Confluence (page 1048579). **Charter published as DOC-12 on 12-14 (A4 done; page 3276801).**
 - [ ] **Phases 1–4 tables** (see the 2026-11-23 design review entry below).
 - [x] **GitHub Actions daily refresh:** live since 2026-11-24. Runs daily at 05:17 UTC (00:17 New York; moved from 05:30 New York on 2026-11-27, GOV-123), keyless, and writes run records to `data-platform/run-records/`.
 - [ ] **Access control:** simulated access live (ACC-01–07). The 79 unclassified new columns stay as an audit finding (don't fix). Real role accounts and the daily access check built (2026-11-24); access logs come with Phase 2.
@@ -30,6 +30,48 @@ Running log of all work, decisions and open items. It's the source for progress 
 - [ ] **Deadlines:** O7 log lock (GOV-185; lock between 12-26 and 12-31) and the first Atlassian export (GOV-158), both by 2026-12-31. Training campaign due 2027-02-24 (R-005 expires 01-31: renew or close). Vendor due diligence (R-004) and R-008 page change control by 02-28. Done 11-28: DOC-03, rebuild test, training courses. **12-09:** policy and DOC-04 acknowledgments (blog 950312; GOV-107, GOV-108).
 - [ ] **Register approvals:** 30 rows still `proposed`. On the 12-01 agenda (item 4.3).
 - [ ] **Clean up merged branches** on GitHub (`five-tier-classification`, `governance-council`). The user asked to keep them for now.
+
+---
+
+## 2026-12-14 — GOV-206 A4: council charter published as DOC-12; status checks 12-10 to 12-14
+
+**Done**
+- **Charter in Confluence (action A4, due 12-15):** [DOC-12 Data Governance Council Charter](https://empire-city-taxi.atlassian.net/wiki/spaces/ECTG/pages/3276801) v1.0, a child of the council home page. It is the v0.1 text with the five amendments adopted on 12-01 (GV-D-001) and nothing else changed.
+  - Approval evidence (STD-01 section 8): page comment 3309569 *[Simulated]*, the Policy Register row, and the document control table.
+  - Policy Register: row DOC-12 and a change-log entry (page version 32). Seed row added in this PR.
+  - Council home page (1048579): no longer says the charter is a repository draft; cadence updated to 90 minutes and the 2027 dates.
+  - Announcement post 3342340 (STD-01 section 11) *[Simulated]*. No acknowledgment needed.
+  - The repository file is now a pointer; v0.1 stays in git history. `CLAUDE.md` standards table updated.
+- **Owner decision (12-14): the charter is DOC-12, a supporting document.** STD-01 section 3 has only four types, and a supporting document's approver and review cycle are "as set in the document", which the charter does (section 12). The alternatives were a new CHR type (needs an STD-01 revision first) or no ID (breaks STD-01 section 5).
+- **PR #53 merged (12-14):** classification checks now read the catalog extract.
+
+### Findings (left as found)
+- **The charter conflicts with STD-01 and the register** (recorded in DOC-12 section 13; each needs a two-thirds amendment):
+  - section 2 says the council approves STD-03 and STD-04, but the CDO approved both; STD-02, which the council did approve, isn't listed;
+  - sections 2 and 3 link to repository documents (ownership model, org structure);
+  - the data-quality KPI defined by GV-D-002 isn't in section 10;
+  - the issue register and decision log still don't exist (GV-010, A5, due 2027-01-05).
+- **STD-02 and STD-04 have no approver comment on their pages**, which STD-01 section 8 requires as one of three agreeing pieces of evidence. STD-02's approval is recorded on the vote page (2392065) and STD-04's only in the register and document control.
+
+### Daily runs 12-10 to 12-13
+- **12-10 15:55 New York run failed:** keyless sign-in timed out at Google ("Unable to retrieve Identity Pool subject token", "upstream request timeout"). The next run succeeded. Evidence for R-003.
+- **Every run since succeeded.** No security alerts on any day, so the IAM changes from the 12-09 role swap raised no triage ticket.
+- **Still very late:** data refreshed at 20:36 (12-10), 16:59 (12-11), 15:50 (12-12) and 15:02 (12-13) New York, against 00:17. Five days in a row; it strengthens the case for starting the run from Google's side (R-003, due 2027-01-31).
+- **Glossary copy works** since the role swap: 19 terms a day.
+- **Open question:** the catalog extract shows 519 classified columns on 95 tables since 12-10, against 551 on 89 on 12-09, and CLS-01 rose from 425 to 456. Steady since, so likely a one-time change, but not yet explained. A read-only check is next.
+- dbt steady at 172 pass, 43 warnings. Acknowledgments 490 of 527 (93%), 36 overdue *[Simulated]*.
+
+### Discussions (no repository change)
+- **Maturity scoring:** the 12-09 assessment was judgment, not a model. Re-scored against all 11 DMBOK areas with fixed rules: about 1.5 overall; governance, security, metadata, quality and storage at 2; the rest 0 to 1. Nothing can reach 3 until owners run a full cycle.
+- **Databricks and Azure** were considered as a replacement for BigQuery and set aside (owner, 12-10): BigQuery costs about nothing at this size, a small Databricks setup would cost roughly $15 to $40 a month, and moving would mean rebuilding the Google-specific checks and keeping the evidence history.
+- **Case study Part 1** drafted as a private doc (hiring-manager audience): the program, the DMBOK assessment, what a compliance-first approach misses, and the roadmap to a March 2027 re-score. Repository link and exact PR and ticket counts still to add.
+- **Paused:** a maturity-assessment skill for Project 4; agents stay skipped.
+
+### Open / next
+- **Owner:** merge this PR and PR #54. Whichever merges second needs `main` merged in (both add a WORKLOG entry at the top).
+- **PR #54 decision still open:** should an alert triaged as expected count against its control?
+- Check the column-count change (read-only).
+- GOV-206 stays open for A5 (issue register and decision log as seeds, by 2027-01-05).
 
 ---
 
