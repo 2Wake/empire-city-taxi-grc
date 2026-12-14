@@ -200,3 +200,8 @@ models:
   - name: stg_catalog_glossary_terms
     description: ECT Business Glossary terms in Knowledge Catalog, one row per term per daily extract (GOV-167).
     config: {labels: {domain: governance, layer: staging, data_owner: data-governance-manager, data_steward: data-governance-manager, classification: internal, source_system: dataplex, data_origin: observed, contains_pii: "false", pci_scope: "false", retention: indefinite}}
+  - name: stg_catalog_classifications_current
+    description: >
+      The current column classifications: the newest Knowledge Catalog extract, in the old register's shape.
+      Read by the CLS checks, the classification scorecard and the findings tracker since GOV-167 PR 3.
+    config: {labels: {domain: governance, layer: staging, data_owner: data-governance-manager, data_steward: data-governance-manager, classification: internal, source_system: dataplex, data_origin: observed, contains_pii: "false", pci_scope: "false", retention: indefinite}}
