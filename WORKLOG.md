@@ -12,7 +12,7 @@ Running log of all work, decisions and open items. It's the source for progress 
 - [ ] **Push classifications out:** Knowledge Catalog aspects (GOV-167; STD-02 D2 and D3 decided 12-01, so it waits only on STD-02 v0.4 approval); optionally BigQuery policy tags on Secret columns (UI, owner).
 - [ ] **Table and column descriptions.** Raw-table schema files, plus dbt `.yml` with `persist_docs`. Leave about 10–15% blank on purpose, tracked in a documentation-gap register, and fill them in a later remediation sprint.
 - [ ] **Labels on tables:** applied in code on `raw`, `staging` and `marts`. **Remaining:** planted label gaps, tracked in the gap register.
-- [ ] **Council operations.** Issue register (`GV-###`) and decision log (`GV-D-###`) as dbt seeds (GV-010, action A5, by 2027-01-05). Charter v1.0 adopted 12-01; agendas and minutes in Confluence (page 1048579). **Charter published as DOC-12 on 12-14 (A4 done; page 3276801).**
+- [ ] **Council operations.** Issue register (`GV-###`) and decision log (`GV-D-###`) as dbt seeds (GV-010, action A5, by 2027-01-05). Charter v1.0 adopted 12-01; agendas and minutes in Confluence (page 1048579). **Charter published as DOC-12 on 12-14 (A4 done; page 3276801).** **12-15: the issue register and decision log are built as seeds `governance_issue_register` (10 issues) and `governance_decision_log` (12 decisions), waiting on merge; validate at the 2027-01-05 meeting.**
 - [ ] **Phases 1–4 tables** (see the 2026-11-23 design review entry below).
 - [x] **GitHub Actions daily refresh:** live since 2026-11-24. Runs daily at 05:17 UTC (00:17 New York; moved from 05:30 New York on 2026-11-27, GOV-123), keyless, and writes run records to `data-platform/run-records/`.
 - [ ] **Access control:** simulated access live (ACC-01–07). The 79 unclassified new columns stay as an audit finding (don't fix). Real role accounts and the daily access check built (2026-11-24); access logs come with Phase 2.
@@ -30,6 +30,44 @@ Running log of all work, decisions and open items. It's the source for progress 
 - [ ] **Deadlines:** O7 log lock (GOV-185; lock between 12-26 and 12-31) and the first Atlassian export (GOV-158), both by 2026-12-31. Training campaign due 2027-02-24 (R-005 expires 01-31: renew or close). Vendor due diligence (R-004) and R-008 page change control by 02-28. Done 11-28: DOC-03, rebuild test, training courses. **12-09:** policy and DOC-04 acknowledgments (blog 950312; GOV-107, GOV-108).
 - [ ] **Register approvals:** 30 rows still `proposed`. On the 12-01 agenda (item 4.3).
 - [ ] **Clean up merged branches** on GitHub (`five-tier-classification`, `governance-council`). The user asked to keep them for now.
+
+---
+
+## 2026-12-15 — Catalog column drop explained; GOV-206 A5: issue register and decision log; PRs #54 and #55 merged
+
+**Merges (owner)**
+- **PR #54** (CCF step 4, the checks outside dbt) and **PR #55** (DOC-12 charter) merged today. Each conflicted with `main` in `WORKLOG.md`, and #54 also in `_staging.yml`, because #53, #54 and #55 all added text in the same places. I merged `main` into each branch and kept both sides (commits `3d08d6f` and `b8092bf`), then reran the tests (92 pass). No other lines changed.
+- Today's two daily runs used `dc88ed7` (#53 only). **Tomorrow's run is the first with #54 and #55.**
+
+**Column-count drop explained (read-only checks)**
+- **What changed:** the catalog extract fell from 551 classified columns on 52 classified tables (12-09) to 519 on 48 (every day since 12-10). The run log's "on N tables" counts every table listed, classified or not, which is why it read 89 and 95.
+- **The 32 missing columns are on 4 dbt seeds:** `column_classification_register` (13), `dq_rules` (8), `column_classification_answer_key` (7) and `taxi_zone_supplement` (4).
+- **Cause:** `dbt seed` deletes each seed table and loads it again on every run (every seed's creation time is today, 05:16 UTC). Deleting a table removes its Knowledge Catalog entry, and with it the classification aspects imported on 12-08. dbt models are rebuilt with "create or replace", which keeps them: `dim_dq_rules`, also rebuilt today, has kept its 7 columns every day.
+- **The jump in CLS findings is fully explained.** Today, the first run reading the catalog (#53), CLS-01 is **503** and CLS-04 **57**, against 456 and 52 predicted in #53, whose comparison used the 12-09 extract, before the seeds lost their aspects:
+  - CLS-01 +47: the 32 seed columns, plus the 15 columns of #53's own new view `stg_catalog_classifications_current` (never classified);
+  - CLS-04 +5: the 4 seeds and that view ("label is internal but highest column classification is none");
+  - CLS-03, 05, 06 and 08 match #53 exactly (38, 11, 3, 2).
+- **Recorded as a finding, not fixed:** classifications on seed tables can't survive the daily run, so any seed classified in the catalog loses it the next day. The same will happen to every new seed, including the two below. Possible fixes for later: reapply the seed aspects after `dbt seed`, or classify seeds at the dataset level.
+
+**GOV-206 A5: issue register and decision log (GV-010)**
+- **`seeds/governance/governance_issue_register.csv`:** GV-001 to GV-010, with lifecycle stage (charter s6), severity, owner and steward role slugs, target date, linked decisions, evidence and Jira key. Sources: DOC-12 s11 and the 12-01 minutes (1310722).
+  - GV-001, 002, 004, 005, 006: stage `identify`, **no owner or severity yet**. Nobody has assigned them (charter s6), so they're left blank rather than invented.
+  - GV-003: `assess` (discussed 12-01; zone columns folded into GV-008).
+  - GV-007: `validate`. Decided by GV-D-008 and the register updated; the minutes say it closes once updated, so the council confirms closure on 01-05.
+  - GV-008 High, GV-009 Medium, GV-010 Medium (`remediate`: these seeds).
+- **`seeds/governance/governance_decision_log.csv`:** GV-D-001 to GV-D-012, with the charter s5.5 fields: options, rationale, decision owner, action owner and due date, action status, review date, plus the vote count. Where the minutes don't give a field, it says "Not recorded in the minutes" (6 of the 12 have no recorded rationale). GV-D-012 is the STD-02 e-mail vote of 12-08 (page 2392065).
+- Review dates: "Yearly" is 2027-12-01; "June 2027" is the 2027-06-01 meeting.
+- **Tested in `scratch`, not live:** loaded from a copy of the project with seeds pointed at `scratch` (tables expire in 7 days); 11 of 11 tests pass, dates and vote counts load with the right types. `uv run pytest`: 92 pass. The live tables appear on the first daily run after merge.
+- **Expected on that run:** both tables have no catalog classification, so CLS-01 rises by 38 (17 + 21 columns) and CLS-04 by 2. That's the "unclassified new columns" pattern: they go to the January catalog review.
+
+**Year-end deadlines (owner tasks)**
+- **GOV-185 log lock:** read-only check today: `_Default` retention 400 days, ACTIVE, not locked. The owner locks it between 12-26 and 12-31 (steps in the GOV-94 comment). It can't be undone.
+- **GOV-158 Atlassian export:** due 12-31; the owner can do it any time (steps in the GOV-158 comment). Files go to the owner's computer plus a USB drive or private cloud folder, never the repo.
+
+**Next**
+- Owner: merge the A5 PR. Then the export (any day) and the lock (12-26 to 12-31).
+- Me: check tomorrow's run (#54 control counts; CLS-01 should stay at 503 until the A5 seeds load, then about 541).
+- Ask the owner whether to draft a Jira finding for the seed classifications.
 
 ---
 
