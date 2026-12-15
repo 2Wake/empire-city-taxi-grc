@@ -26,6 +26,7 @@ ect-manifest = "ect_platform.manifest:main"
 ect-config-check = "ect_platform.config_check:main"
 ect-portal = "ect_platform.portal:main"
 ect-catalog = "ect_platform.catalog:main"
+ect-control-evidence = "ect_platform.control_evidence:main"
 
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14.0"]
