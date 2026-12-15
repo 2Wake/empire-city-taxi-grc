@@ -109,6 +109,15 @@ jobs:
         continue-on-error: true
         run: uv run ect-catalog extract
 
+      - name: Control evidence (checks outside dbt into raw)
+        # Loads the newest result of each configuration check, security-review alert type, daily command
+        # and the unit test suite into raw.control_check_results, so fct_control_status can judge the
+        # controls they test (CCF). Reads records and run history only. Never fails the run.
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: uv run ect-control-evidence
+
       - name: Access check (role accounts)
         # Acts as each role account to prove BigQuery enforces the access policy. Never fails the run.
         run: uv run ect-access-check
