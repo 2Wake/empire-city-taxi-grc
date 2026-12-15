@@ -27,9 +27,34 @@ Running log of all work, decisions and open items. It's the source for progress 
 - [x] **First council meeting, 2026-12-01** [Simulated]: held; minutes on Confluence 1310722 (DRAFT until 2027-01-05); GV-D-001 to 011; issues GV-008 to 010; register updated. Next meeting 2027-01-05.
 - [ ] **Monitoring gaps (R-003, to 2027-01-31):** the Google-side watchdog is live and tested (GOV-170 Done). The daily run starts at 05:17 UTC with backup starts at 08:17 and 11:17 UTC, which skip if today is already refreshed (2026-11-28). GitHub dropped the 11-27 run entirely. If it keeps missing days, consider starting the run from Google's side.
 - [ ] **Recurring checks:** quarterly epics GOV-180 to GOV-184, monthly GOV-187 and GOV-188, annual GOV-189. Add each period's task at its start; due dates sit on the tasks, not the epics.
-- [ ] **Deadlines:** O7 log lock (GOV-185; lock between 12-26 and 12-31) and the first Atlassian export (GOV-158), both by 2026-12-31. Training campaign due 2027-02-24 (R-005 expires 01-31: renew or close). Vendor due diligence (R-004) and R-008 page change control by 02-28. Done 11-28: DOC-03, rebuild test, training courses. **12-09:** policy and DOC-04 acknowledgments (blog 950312; GOV-107, GOV-108).
+- [ ] **Deadlines:** O7 log lock (GOV-185; lock between 12-26 and 12-31) and the first Atlassian export (GOV-158), both by 2026-12-31. **Export done 12-15** (laptop + private iCloud Drive; record `recovery-tests/2026-12-15-atlassian-export.md`); next due 2027-03-31. Training campaign due 2027-02-24 (R-005 expires 01-31: renew or close). Vendor due diligence (R-004) and R-008 page change control by 02-28. Done 11-28: DOC-03, rebuild test, training courses. **12-09:** policy and DOC-04 acknowledgments (blog 950312; GOV-107, GOV-108).
 - [ ] **Register approvals:** 30 rows still `proposed`. On the 12-01 agenda (item 4.3).
 - [ ] **Clean up merged branches** on GitHub (`five-tier-classification`, `governance-council`). The user asked to keep them for now.
+
+---
+
+## 2026-12-15 (later) — GOV-158: first Jira and Confluence export done and checked
+
+**Owner, in the Atlassian web UI**
+- Exported Jira (`ect-jira.csv`, 545 KB) and the ECTG space twice: **CSV** (`ect-confluence-csv.zip`, 2.4 MB) and **HTML** (`ect-confluence-html.zip`, 518 KB). XML isn't offered on Cloud, so I corrected step B on GOV-158 (comment 10297) to CSV plus HTML.
+- **Stored** on the laptop (Downloads) and in the owner's **private iCloud Drive**, a different provider and device. Never in the repo.
+
+**My checks (read-only, files read in place)**
+- **Complete against live counts:** Jira 211 of 211 GOV issues (SI has none yet); Confluence 60 pages, 12 blog posts, 152 comments, matching CQL counts exactly. Spot-checked DOC-12, its approval comment, the minutes, the register, the acknowledgment post and the STD-02 vote page.
+- **The HTML copy has no blog posts and no comments** (how Atlassian's HTML export works). Approval comments and acknowledgments live only in the CSV copy, so **CSV is the restore copy**.
+- Both zips pass an integrity test. SHA-256 checksums are in the record, so later copies can be compared.
+- **iCloud copy not independently checked:** macOS blocks the terminal from iCloud Drive, so it's recorded as owner-reported.
+
+**Recorded (this PR)**
+- `data-platform/recovery-tests/2026-12-15-atlassian-export.md`: files, sizes, checksums, where stored (general terms), the count comparison, and what it doesn't show.
+- `ccf_control_evidence`: ECT-BC-03 performed 2026-12-15 by `platform-sre`, next due 2027-03-31. The control shows "partly tested, passing" (its test covers Jira and Confluence only) instead of turning overdue on 12-31.
+- Tested in `scratch`: 6 of 6 seed tests pass; pytest 92.
+
+**Gap recorded, not fixed:** never restore-tested. Importing the Confluence CSV needs a separate Confluence Cloud site, so restore time is unknown. This counts as the "files open and are complete" check, not a restore test (POL-15 statement 8).
+
+**Next**
+- GOV-158 closes with a closing comment. The Q1 2027 task under GOV-184 (due 2027-03-31) is drafted for owner approval.
+- Log lock GOV-185: owner, 12-26 to 12-31.
 
 ---
 
